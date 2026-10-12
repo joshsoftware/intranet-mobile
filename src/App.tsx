@@ -37,14 +37,31 @@ const App = () => {
     }
 
     async function onDisplayNotification(remoteMessage: any) {
+      const title = String(
+        remoteMessage.notification?.title ??
+          remoteMessage.data?.title ??
+          '',
+      ).trim();
+      const body = String(
+        remoteMessage.notification?.body ??
+          remoteMessage.data?.body ??
+          remoteMessage.data?.message ??
+          '',
+      ).trim();
+
+      // No user-visible content — do not post a tray notification
+      if (!title && !body) {
+        return;
+      }
+
       const channelId = await notifee.createChannel({
         id: DEFAULT_CHANNEL_ID,
         name: 'Default Channel',
       });
 
       await notifee.displayNotification({
-        title: remoteMessage.notification?.title,
-        body: remoteMessage.notification?.body,
+        title: title || body,
+        body: title ? body : '',
         data: normalizeNotificationData(remoteMessage.data),
         android: {
           channelId,

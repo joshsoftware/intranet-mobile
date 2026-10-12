@@ -21,10 +21,18 @@ export const navigate = (name: string, params?: any) => {
   );
 };
 
+import {MAIN_SCREEN} from '../constant/screenNames';
+
 // helps to go back to the previous screen
 export const goBack = () => {
   if (navigationRef.current?.canGoBack()) {
     navigationRef.current.goBack();
+  } else {
+    navigationRef.current?.dispatch(
+      CommonActions.navigate({
+        name: MAIN_SCREEN,
+      }),
+    );
   }
 };
 

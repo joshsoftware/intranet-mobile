@@ -138,93 +138,208 @@ const BookIcon = () => (
   </Svg>
 );
 
-interface CourseItem {
-  id: string;
-  title: string;
-  badgeText: string;
-  badgeBg: string;
-  badgeTextColor: string;
-  iconBg: string;
-  icon: React.ReactNode;
-  progress: number;
-  progressColor: string;
-  dueDate: string;
-  uploadedDate: string;
-  status: 'pending' | 'completed';
-}
+const AwardIcon = () => (
+  <Svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 15C15.866 15 19 11.866 19 8C19 4.13401 15.866 1 12 1C8.13401 1 5 4.13401 5 8C5 11.866 8.13401 15 12 15Z"
+      stroke="#D97706"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M8.21 13.89L7 23L12 20L17 23L15.79 13.88"
+      stroke="#D97706"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
 
-const COURSES_DATA: CourseItem[] = [
+const COURSE_THEMES = [
   {
-    id: '1',
-    title: 'Anti-Money Laundering...',
-    badgeText: '3 days left',
-    badgeBg: '#FFF3E0',
-    badgeTextColor: '#E65100',
-    iconBg: '#EBF3FF',
+    bg: '#EEF4FF',
     icon: <ShieldIcon />,
-    progress: 60,
-    progressColor: colors.PRIMARY,
-    dueDate: '25/09/2026',
-    uploadedDate: '01/09/2026',
-    status: 'pending',
   },
   {
-    id: '2',
-    title: 'Data Privacy & GDPR Basics',
-    badgeText: '23 days left',
-    badgeBg: '#EBF3FF',
-    badgeTextColor: '#1976D2',
-    iconBg: '#EBF3FF',
+    bg: '#EEF4FF',
     icon: <LockIcon />,
-    progress: 20,
-    progressColor: colors.PRIMARY,
-    dueDate: '15/10/2026',
-    uploadedDate: '10/09/2026',
-    status: 'pending',
   },
   {
-    id: '3',
-    title: 'Introduction to Digital Payments',
-    badgeText: 'Not started',
-    badgeBg: '#F3E5F5',
-    badgeTextColor: '#7B1FA2',
-    iconBg: '#F3E5F5',
+    bg: '#F5EEFB',
     icon: <CreditCardIcon />,
-    progress: 0,
-    progressColor: colors.PRIMARY,
-    dueDate: '31/10/2026',
-    uploadedDate: '15/09/2026',
-    status: 'pending',
   },
   {
-    id: '4',
-    title: 'Secure Coding Practices',
-    badgeText: 'Completed',
-    badgeBg: '#E8F5E9',
-    badgeTextColor: '#2E7D32',
-    iconBg: '#E8F5E9',
+    bg: '#EDF7ED',
     icon: <CodeIcon />,
-    progress: 100,
-    progressColor: '#2E7D32',
-    dueDate: '30/09/2026',
-    uploadedDate: '20/08/2026',
-    status: 'completed',
   },
   {
-    id: '5',
-    title: 'Workplace Ethics & Conduct',
-    badgeText: 'Completed',
-    badgeBg: '#FFF8E1',
-    badgeTextColor: '#2E7D32',
-    iconBg: '#FFF8E1',
+    bg: '#FFF8E7',
     icon: <UsersIcon />,
-    progress: 100,
-    progressColor: '#2E7D32',
-    dueDate: '31/08/2026',
-    uploadedDate: '10/08/2026',
-    status: 'completed',
+  },
+  {
+    bg: '#E0F2FE',
+    icon: <BookIcon />,
+  },
+  {
+    bg: '#FEF3C7',
+    icon: <AwardIcon />,
   },
 ];
+
+const getCourseTheme = (title: string = '', seed: number | string = 0) => {
+  const t = title.toLowerCase();
+  if (
+    t.includes('laundering') ||
+    t.includes('money') ||
+    t.includes('aml') ||
+    t.includes('fraud') ||
+    t.includes('compliance')
+  ) {
+    return COURSE_THEMES[0];
+  }
+  if (
+    t.includes('privacy') ||
+    t.includes('gdpr') ||
+    t.includes('security') ||
+    t.includes('cyber') ||
+    t.includes('data')
+  ) {
+    return COURSE_THEMES[1];
+  }
+  if (
+    t.includes('payment') ||
+    t.includes('credit') ||
+    t.includes('card') ||
+    t.includes('fintech') ||
+    t.includes('bank') ||
+    t.includes('billing')
+  ) {
+    return COURSE_THEMES[2];
+  }
+  if (
+    t.includes('code') ||
+    t.includes('coding') ||
+    t.includes('software') ||
+    t.includes('engineer') ||
+    t.includes('tech') ||
+    t.includes('dev')
+  ) {
+    return COURSE_THEMES[3];
+  }
+  if (
+    t.includes('ethics') ||
+    t.includes('conduct') ||
+    t.includes('workplace') ||
+    t.includes('people') ||
+    t.includes('team') ||
+    t.includes('culture') ||
+    t.includes('harassment')
+  ) {
+    return COURSE_THEMES[4];
+  }
+  if (
+    t.includes('lead') ||
+    t.includes('manage') ||
+    t.includes('agile') ||
+    t.includes('scrum') ||
+    t.includes('project')
+  ) {
+    return COURSE_THEMES[6];
+  }
+
+  const hash = String(seed || title)
+    .split('')
+    .reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  return COURSE_THEMES[hash % COURSE_THEMES.length];
+};
+
+const formatDisplayDate = (d?: string) => {
+  if (!d) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(d)) {
+    const parts = d.split('T')[0].split('-');
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  return d;
+};
+
+const getBadgeInfo = (course: any) => {
+  const isCompleted = course.status === 'completed';
+  const isOverdue = Boolean(course.is_overdue) && !isCompleted;
+  const isInProgress = course.status === 'in_progress';
+  const isNotStarted = course.status === 'not_started';
+
+  if (isCompleted) {
+    return {
+      text: course.badge_text || 'Completed',
+      color: '#2E7D32',
+    };
+  }
+
+  if (isOverdue) {
+    return {
+      text: course.badge_text || 'Overdue',
+      color: '#DC2626',
+    };
+  }
+
+  const dueDateStr = course.due_date || course.dueDate;
+  let calculatedDaysLeft: number | null = null;
+  if (dueDateStr) {
+    try {
+      let dueTime: number | null = null;
+      if (/^\d{4}-\d{2}-\d{2}/.test(dueDateStr)) {
+        dueTime = new Date(dueDateStr.split('T')[0]).getTime();
+      } else if (/^\d{2}\/\d{2}\/\d{4}/.test(dueDateStr)) {
+        const [day, month, year] = dueDateStr.split('/');
+        dueTime = new Date(`${year}-${month}-${day}`).getTime();
+      }
+      if (dueTime) {
+        const now = new Date();
+        const todayTime = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+        ).getTime();
+        calculatedDaysLeft = Math.ceil(
+          (dueTime - todayTime) / (1000 * 60 * 60 * 24),
+        );
+      }
+    } catch {}
+  }
+
+  if (course.badge_text) {
+    const isUrgent = calculatedDaysLeft != null && calculatedDaysLeft <= 7;
+    return {
+      text: course.badge_text,
+      color: isUrgent ? '#E65100' : '#1976D2',
+    };
+  }
+
+  if (calculatedDaysLeft != null) {
+    if (calculatedDaysLeft < 0) {
+      return {text: 'Overdue', color: '#DC2626'};
+    }
+    if (calculatedDaysLeft === 0) {
+      return {text: 'Due today', color: '#DC2626'};
+    }
+    if (calculatedDaysLeft <= 7) {
+      return {text: `${calculatedDaysLeft} days left`, color: '#E65100'};
+    }
+    return {text: `${calculatedDaysLeft} days left`, color: '#1976D2'};
+  }
+
+  if (isNotStarted) {
+    return {text: 'Not started', color: '#7B1FA2'};
+  }
+
+  if (isInProgress) {
+    return {text: 'In progress', color: '#1976D2'};
+  }
+
+  return {text: 'Pending', color: '#4B5563'};
+};
 
 import {useCourses} from '../../services/courses/courses.hooks';
 
@@ -233,11 +348,15 @@ import Header from '../../components/header';
 const CoursesScreen = () => {
   const navigation = useNavigation();
   const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'completed'>('all');
-  const {courses = [], pendingCount, completedCount, totalCount, isLoading} = useCourses();
+  const {courses = [], pendingCount, completedCount, totalCount, lastUpdatedDisplay, isLoading} = useCourses();
 
   const filteredCourses = courses.filter((course: any) => {
-    if (activeFilter === 'pending') return course.status === 'pending';
-    if (activeFilter === 'completed') return course.status === 'completed';
+    if (activeFilter === 'pending') {
+      return course.status === 'pending' || course.status === 'in_progress' || course.status === 'not_started';
+    }
+    if (activeFilter === 'completed') {
+      return course.status === 'completed';
+    }
     return true;
   });
 
@@ -285,6 +404,12 @@ const CoursesScreen = () => {
           </TouchableOpacity>
         </View>
 
+        {Boolean(lastUpdatedDisplay) && (
+          <Typography style={{fontSize: 11, color: colors.QUATERNARY_TEXT, marginBottom: 8, textAlign: 'right', paddingRight: 4}}>
+            Last updated: {lastUpdatedDisplay}
+          </Typography>
+        )}
+
         {/* 2-Column Course Cards */}
         <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
           {filteredCourses.length === 0 ? (
@@ -292,64 +417,80 @@ const CoursesScreen = () => {
               {isLoading ? 'Loading courses...' : 'No courses found'}
             </Typography>
           ) : (
-            filteredCourses.map((course: any) => {
-              const badgeText = course.badge_text || course.badgeText || (course.status === 'completed' ? 'Completed' : 'Pending');
+            filteredCourses.map((course: any, idx: number) => {
+              const courseTitle = course.course_name || course.title || '';
+              const theme = getCourseTheme(courseTitle, course.id || idx);
+              const badgeInfo = getBadgeInfo(course);
+
               const isCompleted = course.status === 'completed';
-              const badgeBg = course.badgeBg || (isCompleted ? '#E8F5E9' : '#FFF3E0');
-              const badgeTextColor = course.badgeTextColor || (isCompleted ? '#2E7D32' : '#E65100');
-              const progressColor = course.progressColor || (isCompleted ? '#2E7D32' : colors.PRIMARY);
+              const isOverdue = Boolean(course.is_overdue) && !isCompleted;
+              const progressColor =
+                course.progressColor ||
+                (isCompleted ? '#2E7D32' : isOverdue ? '#DC2626' : colors.PRIMARY);
+              const progressVal = Math.round(
+                course.progress_percentage ?? course.progress ?? 0,
+              );
+
+              const startDate =
+                course.start_date ||
+                course.uploaded_date ||
+                course.uploadedDate ||
+                course.startDate ||
+                '';
               const dueDate = course.due_date || course.dueDate || '';
-              const uploadedDate = course.uploaded_date || course.uploadedDate || '';
 
               return (
-                <View key={course.id} style={styles.card}>
-                  {/* Top Badge */}
-                  <View style={[styles.badge, {backgroundColor: badgeBg}]}>
-                    <Typography style={[styles.badgeText, {color: badgeTextColor}]}>
-                      {badgeText}
-                    </Typography>
-                  </View>
-
-                  {/* Icon Container */}
-                  <View style={[styles.iconContainer, {backgroundColor: '#EBF3FF'}]}>
-                    <BookIcon />
-                  </View>
-
-                  {/* Course Title */}
-                  <Typography style={styles.courseTitle} numberOfLines={2}>
-                    {course.title}
-                  </Typography>
-
-                  {/* Progress Line & Label */}
-                  <View style={styles.progressRow}>
-                    <View style={styles.progressTrack}>
-                      <View
-                        style={[
-                          styles.progressFill,
-                          {
-                            width: `${course.progress || 0}%`,
-                            backgroundColor: progressColor,
-                          },
-                        ]}
-                      />
+                <View key={course.id || idx} style={styles.card}>
+                  {/* Top Header Hero Banner */}
+                  <View style={[styles.cardHeader, {backgroundColor: theme.bg}]}>
+                    <View style={styles.badge}>
+                      <Typography
+                        style={[styles.badgeText, {color: badgeInfo.color}]}>
+                        {badgeInfo.text}
+                      </Typography>
                     </View>
-                    <Typography style={styles.progressText}>
-                      {course.progress || 0}%
-                    </Typography>
+
+                    <View style={styles.iconWrapper}>{theme.icon}</View>
                   </View>
 
-                  {/* Dates */}
-                  <View style={styles.dateContainer}>
-                    {Boolean(dueDate) && (
-                      <Typography style={styles.dateText}>
-                        Due {dueDate}
+                  {/* Card Body */}
+                  <View style={styles.cardBody}>
+                    {/* Course Title - up to 4 lines */}
+                    <Typography style={styles.courseTitle} numberOfLines={4}>
+                      {courseTitle}
+                    </Typography>
+
+                    {/* Progress Bar & Percentage */}
+                    <View style={styles.progressRow}>
+                      <View style={styles.progressTrack}>
+                        <View
+                          style={[
+                            styles.progressFill,
+                            {
+                              width: `${Math.min(100, Math.max(0, progressVal))}%`,
+                              backgroundColor: progressColor,
+                            },
+                          ]}
+                        />
+                      </View>
+                      <Typography style={styles.progressText}>
+                        {progressVal}%
                       </Typography>
-                    )}
-                    {Boolean(uploadedDate) && (
-                      <Typography style={styles.dateText}>
-                        Uploaded {uploadedDate}
-                      </Typography>
-                    )}
+                    </View>
+
+                    {/* Dates: Start Date FIRST, Due Date SECOND */}
+                    <View style={styles.dateContainer}>
+                      {Boolean(startDate) && (
+                        <Typography style={styles.dateText}>
+                          Start {formatDisplayDate(startDate)}
+                        </Typography>
+                      )}
+                      {Boolean(dueDate) && (
+                        <Typography style={styles.dateText}>
+                          Due {formatDisplayDate(dueDate)}
+                        </Typography>
+                      )}
+                    </View>
                   </View>
                 </View>
               );
@@ -439,7 +580,6 @@ const styles = StyleSheet.create({
     width: cardWidth,
     backgroundColor: colors.WHITE,
     borderRadius: 16,
-    padding: 14,
     borderWidth: 1,
     borderColor: '#E8ECEF',
     shadowColor: '#000',
@@ -447,33 +587,52 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.04,
     shadowRadius: 6,
     elevation: 1,
+    overflow: 'hidden',
+    marginBottom: 4,
+  },
+  cardHeader: {
+    height: 105,
+    paddingTop: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 8,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+    justifyContent: 'space-between',
   },
   badge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: colors.WHITE,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: 12,
-    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    elevation: 1,
   },
   badgeText: {
     fontSize: 11,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
-  iconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 12,
-    justifyContent: 'center',
+  iconWrapper: {
     alignItems: 'center',
-    alignSelf: 'center',
-    marginBottom: 14,
+    justifyContent: 'center',
+    paddingBottom: 6,
+  },
+  cardBody: {
+    padding: 12,
+    backgroundColor: colors.WHITE,
+    flex: 1,
+    justifyContent: 'space-between',
   },
   courseTitle: {
     fontSize: 14,
     fontWeight: 'bold',
     color: '#1A1A1A',
-    marginBottom: 12,
-    height: 40,
+    marginBottom: 10,
+    minHeight: 40,
+    lineHeight: 18,
   },
   progressRow: {
     flexDirection: 'row',

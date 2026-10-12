@@ -77,7 +77,7 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({selectedMonth = 'S
       <View style={styles.headerRow}>
         <View>
           <Typography style={styles.categoryLabel}>LEAVES</Typography>
-          <Typography style={styles.cardTitle}>In {selectedMonth}</Typography>
+          <Typography style={styles.cardTitle}>Upcoming Leaves</Typography>
         </View>
         <Typography style={styles.countBadge}>{leaveList.length} leaves</Typography>
       </View>

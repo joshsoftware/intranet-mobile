@@ -1,5 +1,5 @@
-import React, {useMemo, useState} from 'react';
-import {StyleSheet, View, TouchableOpacity} from 'react-native';
+import React, {useMemo, useState, useCallback} from 'react';
+import {StyleSheet, View, TouchableOpacity, PanResponder} from 'react-native';
 import {Calendar as RNCalendar} from 'react-native-calendars';
 
 import Typography from '../../../components/typography';
@@ -153,7 +153,7 @@ function Calendar() {
     'July', 'August', 'September', 'October', 'November', 'December',
   ];
 
-  const handlePrevMonth = () => {
+  const handlePrevMonth = useCallback(() => {
     const idx = MONTH_MAP[month] ?? 9;
     let newIdx = idx - 1;
     let newYear = year;
@@ -163,9 +163,9 @@ function Calendar() {
     }
     setMonth(MONTH_NAMES[newIdx]);
     setYear(newYear);
-  };
+  }, [month, year]);
 
-  const handleNextMonth = () => {
+  const handleNextMonth = useCallback(() => {
     const idx = MONTH_MAP[month] ?? 9;
     let newIdx = idx + 1;
     let newYear = year;
@@ -175,7 +175,27 @@ function Calendar() {
     }
     setMonth(MONTH_NAMES[newIdx]);
     setYear(newYear);
-  };
+  }, [month, year]);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, gestureState) => {
+          return (
+            Math.abs(gestureState.dx) > 30 &&
+            Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.5
+          );
+        },
+        onPanResponderRelease: (_, gestureState) => {
+          if (gestureState.dx < -30) {
+            handleNextMonth();
+          } else if (gestureState.dx > 30) {
+            handlePrevMonth();
+          }
+        },
+      }),
+    [handleNextMonth, handlePrevMonth],
+  );
 
   const markedDates = useMemo(() => {
     return generateMarkedDates({
@@ -276,10 +296,11 @@ function Calendar() {
 
       {/* Expandable Calendar Area */}
       {isExpanded ? (
-        <View style={styles.calendarWrapper}>
+        <View style={styles.calendarWrapper} {...panResponder.panHandlers}>
           <RNCalendar
             key={currentFormattedDate}
             current={currentFormattedDate}
+            initialDate={currentFormattedDate}
             theme={theme}
             displayLoadingIndicator={isLoading}
             markingType="custom"
@@ -292,23 +313,23 @@ function Calendar() {
           {/* Legend */}
           <View style={styles.legendContainer}>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: '#10B981'}]} />
+              <View style={[styles.legendDot, {backgroundColor: colors.LIGHT_GREEN_BACKGROUND}]} />
               <Typography style={styles.legendText}>Present</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: '#EF4444'}]} />
+              <View style={[styles.legendDot, {backgroundColor: colors.LIGHT_RED_BACKGROUND}]} />
               <Typography style={styles.legendText}>Action</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: '#F59E0B'}]} />
+              <View style={[styles.legendDot, {backgroundColor: colors.YELLOW_BACKGROUND}]} />
               <Typography style={styles.legendText}>Pending</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: colors.PRIMARY}]} />
+              <View style={[styles.legendDot, {backgroundColor: colors.LIGHT_BLUE_BACKGROUND}]} />
               <Typography style={styles.legendText}>Leave</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: '#6B7280'}]} />
+              <View style={[styles.legendDot, {backgroundColor: colors.GRAY_BACKGROUND}]} />
               <Typography style={styles.legendText}>Holiday</Typography>
             </View>
             <View style={styles.legendItem}>
@@ -318,22 +339,24 @@ function Calendar() {
           </View>
 
           {/* Hide Calendar Toggle */}
+          <View style={styles.divider} />
           <TouchableOpacity
-            style={styles.toggleBtn}
+            style={styles.actionButton}
             onPress={() => setIsExpanded(false)}>
-            <Typography style={styles.toggleText}>Hide calendar</Typography>
+            <Typography style={styles.actionButtonText}>Hide calendar</Typography>
             <ChevronUpIcon />
           </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.collapsedArea}>
+        <>
+          <View style={styles.divider} />
           <TouchableOpacity
-            style={styles.toggleBtnOutlined}
+            style={styles.actionButton}
             onPress={() => setIsExpanded(true)}>
-            <Typography style={styles.toggleText}>View calendar</Typography>
+            <Typography style={styles.actionButtonText}>View calendar</Typography>
             <ChevronDownIcon />
           </TouchableOpacity>
-        </View>
+        </>
       )}
     </View>
   );
@@ -442,28 +465,18 @@ const styles = StyleSheet.create({
     color: '#991B1B',
     fontWeight: '500',
   },
-  collapsedArea: {
-    paddingTop: 4,
+  divider: {
+    height: 1,
+    backgroundColor: '#F0F2F5',
+    marginVertical: 14,
   },
-  toggleBtnOutlined: {
+  actionButton: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 6,
-    borderWidth: 1.5,
-    borderColor: colors.PRIMARY,
-    borderRadius: 10,
-    paddingVertical: 10,
+    gap: 4,
   },
-  toggleBtn: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    marginTop: 8,
-  },
-  toggleText: {
+  actionButtonText: {
     fontSize: 14,
     fontWeight: 'bold',
     color: colors.PRIMARY,
@@ -487,9 +500,11 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 0.5,
+    borderColor: 'rgba(0,0,0,0.15)',
   },
   todayRingDot: {
     width: 8,

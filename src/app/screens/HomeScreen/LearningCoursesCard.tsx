@@ -18,7 +18,15 @@ const ChevronRightIcon = () => (
   </Svg>
 );
 
-const DonutProgress = ({percentage = 40}: {percentage: number}) => {
+const DonutProgress = ({
+  percentage = 0,
+  completedCount = 0,
+  totalCount = 0,
+}: {
+  percentage: number;
+  completedCount: number;
+  totalCount: number;
+}) => {
   const size = 96;
   const strokeWidth = 8;
   const center = size / 2;
@@ -54,7 +62,7 @@ const DonutProgress = ({percentage = 40}: {percentage: number}) => {
       </Svg>
       <View style={styles.donutCenter}>
         <Typography style={styles.donutPercentage}>{percentage}%</Typography>
-        <Typography style={styles.donutSubText}>2/5 done</Typography>
+        <Typography style={styles.donutSubText}>{completedCount}/{totalCount} done</Typography>
       </View>
     </View>
   );
@@ -64,8 +72,18 @@ import {useCourses} from '../../services/courses/courses.hooks';
 
 const LearningCoursesCard = () => {
   const navigation = useNavigation<any>();
-  const {completedCount, pendingCount, totalCount} = useCourses();
-  const percentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const {
+    completedCount,
+    pendingCount,
+    totalCount,
+    overallProgressPercentage,
+    semesterLabel,
+    nextDeadlineDate,
+    nextDeadlineDaysLeft,
+    lastUpdatedDisplay,
+  } = useCourses();
+
+  const percentage = Math.round(overallProgressPercentage);
 
   return (
     <View style={styles.card}>
@@ -75,12 +93,16 @@ const LearningCoursesCard = () => {
           <Typography style={styles.categoryLabel}>LEARNING</Typography>
           <Typography style={styles.cardTitle}>Courses</Typography>
         </View>
-        <Typography style={styles.dateRange}>Active</Typography>
+        <Typography style={styles.dateRange}>{semesterLabel || 'Active'}</Typography>
       </View>
 
       {/* Main Content Area */}
       <View style={styles.contentRow}>
-        <DonutProgress percentage={percentage} />
+        <DonutProgress
+          percentage={percentage}
+          completedCount={completedCount}
+          totalCount={totalCount}
+        />
 
         <View style={styles.infoContainer}>
           <Typography style={styles.summaryTitle}>
@@ -91,6 +113,19 @@ const LearningCoursesCard = () => {
             <View style={styles.orangeDot} />
             <Typography style={styles.pendingText}>{pendingCount} pending</Typography>
           </View>
+
+          {Boolean(nextDeadlineDate) && (
+            <Typography style={styles.deadlineText}>
+              Next deadline {nextDeadlineDate}
+              {nextDeadlineDaysLeft != null ? ` · Due in ${nextDeadlineDaysLeft} days` : ''}
+            </Typography>
+          )}
+
+          {Boolean(lastUpdatedDisplay) && (
+            <Typography style={styles.lastUpdatedText}>
+              Last updated {lastUpdatedDisplay}
+            </Typography>
+          )}
         </View>
       </View>
 
@@ -200,6 +235,11 @@ const styles = StyleSheet.create({
   deadlineText: {
     fontSize: 12,
     color: colors.QUATERNARY_TEXT,
+  },
+  lastUpdatedText: {
+    fontSize: 11,
+    color: colors.QUATERNARY_TEXT,
+    marginTop: 4,
   },
   boldDeadline: {
     color: '#101828',

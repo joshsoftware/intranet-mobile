@@ -20,7 +20,7 @@ ext {
     buildToolsVersion = "36.0.0"
     minSdkVersion = 24
     compileSdkVersion = 36
-    targetSdkVersion = 35
+    targetSdkVersion = 36
     ndkVersion = "27.1.12297006"
     kotlinVersion = "2.1.20"
     reactNativeVersion = "0.85.1"
@@ -29,7 +29,7 @@ ext {
 allprojects {
     ext {
         compileSdkVersion = 36
-        targetSdkVersion = 35
+        targetSdkVersion = 36
         minSdkVersion = 24
         buildToolsVersion = "36.0.0"
     }

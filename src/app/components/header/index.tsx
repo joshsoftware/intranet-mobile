@@ -5,6 +5,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {Arrow, DrawerMenuIcon, JoshLogo} from '../../constant/icons';
 import colors from '../../constant/colors';
+import {MAIN_SCREEN} from '../../constant/screenNames';
 import {MainScreenNavigationProp} from '../../navigation/types';
 
 interface Props {
@@ -20,6 +21,13 @@ const Header = ({type, title, showDrawerButton = true}: Props) => {
   const goBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
+    } else {
+      const parent = navigation.getParent();
+      if (parent && parent.canGoBack()) {
+        parent.goBack();
+      } else {
+        navigation.navigate(MAIN_SCREEN as never);
+      }
     }
   };
 

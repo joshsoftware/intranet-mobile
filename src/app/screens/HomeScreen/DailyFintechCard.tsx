@@ -24,11 +24,38 @@ const DailyFintechCard = () => {
   const navigation = useNavigation<any>();
   const {semester, overallSummary} = useFintechSemesterSummary();
 
-  const totalAssigned = overallSummary?.total_assigned ?? 0;
-  const totalAnswered = overallSummary?.total_answered ?? 0;
-  const correctCount = overallSummary?.correct_count ?? 0;
-  const attemptRate = overallSummary?.attempt_rate != null ? Math.round(overallSummary.attempt_rate) : 0;
-  const accuracyRate = overallSummary?.accuracy_rate != null ? Math.round(overallSummary.accuracy_rate) : 0;
+  const rawAssigned =
+    overallSummary?.total_assigned ??
+    (overallSummary as any)?.assigned_count ??
+    (overallSummary as any)?.asked_count ??
+    (overallSummary as any)?.asked ??
+    0;
+  const totalAnswered =
+    overallSummary?.total_answered ??
+    (overallSummary as any)?.answered_count ??
+    (overallSummary as any)?.answered ??
+    0;
+  const correctCount =
+    overallSummary?.correct_count ??
+    (overallSummary as any)?.total_correct ??
+    (overallSummary as any)?.correct ??
+    0;
+
+  const totalAssigned = Math.max(rawAssigned, totalAnswered);
+
+  const attemptRate =
+    overallSummary?.attempt_rate != null
+      ? Math.round(overallSummary.attempt_rate)
+      : totalAssigned > 0
+      ? Math.round((totalAnswered / totalAssigned) * 100)
+      : 0;
+
+  const accuracyRate =
+    overallSummary?.accuracy_rate != null
+      ? Math.round(overallSummary.accuracy_rate)
+      : totalAnswered > 0
+      ? Math.round((correctCount / totalAnswered) * 100)
+      : 0;
 
   return (
     <View style={styles.card}>
@@ -49,7 +76,7 @@ const DailyFintechCard = () => {
         <View style={styles.statBox}>
           <Typography style={styles.statNumber}>{totalAssigned}</Typography>
           <Typography style={styles.statLabel}>Asked</Typography>
-          <Typography style={styles.statSubText}>in 6 months</Typography>
+          <Typography style={styles.statSubText}>as of yet</Typography>
         </View>
 
         {/* Metric 2: Answered */}

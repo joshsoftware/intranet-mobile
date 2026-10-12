@@ -224,12 +224,18 @@ const MonthlySummaryScreen = () => {
   const navigation = useNavigation();
   const {semester, monthlySummary} = useFintechSemesterSummary();
 
-  const currentMonthItem = monthlySummary.find(m => m.is_current);
-  const defaultExpandedId = currentMonthItem
-    ? `${currentMonthItem.year}-${currentMonthItem.month}`
-    : '2026-7';
+  const [expandedId, setExpandedId] = useState<string>('');
+  const hasInitializedRef = useRef<boolean>(false);
 
-  const [expandedId, setExpandedId] = useState<string>(defaultExpandedId);
+  useEffect(() => {
+    if (!hasInitializedRef.current && monthlySummary.length > 0) {
+      const currentMonthItem = monthlySummary.find(m => m.is_current) || monthlySummary[0];
+      if (currentMonthItem) {
+        setExpandedId(`${currentMonthItem.year}-${currentMonthItem.month}`);
+        hasInitializedRef.current = true;
+      }
+    }
+  }, [monthlySummary]);
 
   const toggleExpand = (id: string, isFuture?: boolean) => {
     if (isFuture) return;
@@ -259,13 +265,33 @@ const MonthlySummaryScreen = () => {
             const isExpanded = expandedId === itemId;
             const isUpcoming = item.is_future;
             const isInProgress = item.is_current;
+
+            const rawAssigned =
+              item.assigned_count ??
+              (item as any).total_assigned ??
+              (item as any).asked_count ??
+              (item as any).asked ??
+              0;
+            const answeredCount =
+              item.answered_count ??
+              (item as any).total_answered ??
+              (item as any).answered ??
+              0;
+            const correctCount =
+              item.correct_count ??
+              (item as any).total_correct ??
+              (item as any).correct ??
+              0;
+
+            const assignedCount = Math.max(rawAssigned, answeredCount);
+
             const answeredPct =
-              item.assigned_count > 0
-                ? `${Math.round((item.answered_count / item.assigned_count) * 100)}% of asked`
+              assignedCount > 0
+                ? `${Math.round((answeredCount / assignedCount) * 100)}% of asked`
                 : '0% of asked';
             const correctPct =
-              item.answered_count > 0
-                ? `${Math.round((item.correct_count / item.answered_count) * 100)}% of answered`
+              answeredCount > 0
+                ? `${Math.round((correctCount / answeredCount) * 100)}% of answered`
                 : '0% of answered';
 
             return (
@@ -325,14 +351,14 @@ const MonthlySummaryScreen = () => {
                     <View style={styles.statsRow}>
                       {/* Stat 1: Asked */}
                       <View style={styles.statBox}>
-                        <Typography style={styles.statNumber}>{item.assigned_count}</Typography>
+                        <Typography style={styles.statNumber}>{assignedCount}</Typography>
                         <Typography style={styles.statLabel}>Asked</Typography>
                         <Typography style={styles.statSubText}>this month</Typography>
                       </View>
 
                       {/* Stat 2: Answered */}
                       <View style={styles.statBox}>
-                        <Typography style={styles.statNumber}>{item.answered_count}</Typography>
+                        <Typography style={styles.statNumber}>{answeredCount}</Typography>
                         <Typography style={styles.statLabel}>Answered</Typography>
                         <Typography style={[styles.statSubText, styles.blueSubText]}>
                           {answeredPct}
@@ -341,7 +367,7 @@ const MonthlySummaryScreen = () => {
 
                       {/* Stat 3: Correct */}
                       <View style={styles.statBox}>
-                        <Typography style={styles.statNumber}>{item.correct_count}</Typography>
+                        <Typography style={styles.statNumber}>{correctCount}</Typography>
                         <Typography style={styles.statLabel}>Correct</Typography>
                         <Typography style={[styles.statSubText, styles.greenSubText]}>
                           {correctPct}

@@ -77,7 +77,7 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
       <View style={styles.headerRow}>
         <View>
           <Typography style={styles.categoryLabel}>🎂 BIRTHDAYS</Typography>
-          <Typography style={styles.cardTitle}>In {selectedMonth}</Typography>
+          <Typography style={styles.cardTitle}>Upcoming Birthdays</Typography>
         </View>
         <Typography style={styles.countBadge}>{birthdayList.length} birthdays</Typography>
       </View>

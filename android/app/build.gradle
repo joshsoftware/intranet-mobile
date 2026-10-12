@@ -111,11 +111,16 @@ android {
         }
         // Separate Play upload key for stage — prod keeps intranet-dev unchanged
         stageUpload {
-            if (project.hasProperty('INTRANET_STAGE_STORE_FILE')) {
+            if (project.hasProperty('INTRANET_STAGE_STORE_FILE') && file(INTRANET_STAGE_STORE_FILE).exists()) {
                 storeFile file(INTRANET_STAGE_STORE_FILE)
                 storePassword INTRANET_STAGE_STORE_PASSWORD
                 keyAlias INTRANET_STAGE_KEY_ALIAS
                 keyPassword INTRANET_STAGE_KEY_PASSWORD
+            } else if (project.hasProperty('INTRANET_APP_STORE_FILE') && file(INTRANET_APP_STORE_FILE).exists()) {
+                storeFile file(INTRANET_APP_STORE_FILE)
+                storePassword INTRANET_APP_STORE_PASSWORD
+                keyAlias INTRANET_APP_KEY_ALIAS
+                keyPassword INTRANET_APP_KEY_PASSWORD
             }
         }
         // AGP assigns signingConfigs.debug to all *Debug variants by default,
@@ -136,13 +141,12 @@ android {
         prod {
             applicationId "com.joshsoftware.intranet"
             minSdkVersion 24 // rootProject.ext.minSdkVersion
-            targetSdkVersion 35 // rootProject.ext.targetSdkVersion
+            targetSdkVersion 36 // Play Console requires API 36
             resValue "string", "build_config_package", "com.joshsoftware.intranet"
             signingConfig signingConfigs.release
         }
         stage {
-            // Separate installable app — matches iOS stage bundle id
-            applicationId "com.joshsoftware.intranet.stage"
+            applicationId "com.joshsoftware.intranet"
             minSdkVersion 24 // rootProject.ext.minSdkVersion
             targetSdkVersion 36 // Play Console requires API 36
             resValue "string", "build_config_package", "com.joshsoftware.intranet"
@@ -151,7 +155,7 @@ android {
         dev {
             applicationId "com.joshsoftware.intranet.dev"
             minSdkVersion 24 // rootProject.ext.minSdkVersion
-            targetSdkVersion 35 // rootProject.ext.targetSdkVersion
+            targetSdkVersion 36 // Play Console requires API 36
             resValue "string", "build_config_package", "com.joshsoftware.intranet"
             signingConfig signingConfigs.release
         }
@@ -163,9 +167,9 @@ android {
         // minSdkVersion rootProject.ext.minSdkVersion
         // targetSdkVersion rootProject.ext.targetSdkVersion
         minSdk 24
-        targetSdk 35
-        versionCode 48
-        versionName "2.9.2"
+        targetSdk 36
+        versionCode 53
+        versionName "2.9.3"
 
         ndk {
             abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
