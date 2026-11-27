@@ -245,16 +245,12 @@ function Calendar() {
           <Typography style={styles.statLabel}>Present</Typography>
         </View>
 
-        <View style={styles.statDivider} />
-
         <View style={styles.statItem}>
           <Typography style={[styles.statValue, {color: '#EF4444'}]}>
             {absentCount}
           </Typography>
           <Typography style={styles.statLabel}>Action</Typography>
         </View>
-
-        <View style={styles.statDivider} />
 
         <View style={styles.statItem}>
           <Typography style={[styles.statValue, {color: '#F59E0B'}]}>
@@ -263,16 +259,12 @@ function Calendar() {
           <Typography style={styles.statLabel}>Pending</Typography>
         </View>
 
-        <View style={styles.statDivider} />
-
         <View style={styles.statItem}>
           <Typography style={[styles.statValue, {color: colors.PRIMARY}]}>
             {approvedLeavesCount}
           </Typography>
           <Typography style={styles.statLabel}>Leave</Typography>
         </View>
-
-        <View style={styles.statDivider} />
 
         <View style={styles.statItem}>
           <Typography style={[styles.statValue, {color: '#6B7280'}]}>
@@ -418,9 +410,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 12,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#F0F2F5',
     marginBottom: 16,
   },
   statItem: {
@@ -437,11 +426,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.QUATERNARY_TEXT,
     fontWeight: '500',
-  },
-  statDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: '#F0F2F5',
   },
   actionRequiredContainer: {
     marginBottom: 12,

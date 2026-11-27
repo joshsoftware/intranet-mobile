@@ -266,79 +266,39 @@ const formatDisplayDate = (d?: string) => {
 
 const getBadgeInfo = (course: any) => {
   const isCompleted = course.status === 'completed';
-  const isOverdue = Boolean(course.is_overdue) && !isCompleted;
-  const isInProgress = course.status === 'in_progress';
-  const isNotStarted = course.status === 'not_started';
-
   if (isCompleted) {
     return {
-      text: course.badge_text || 'Completed',
+      text: 'Completed',
       color: '#2E7D32',
     };
   }
 
+  const isOverdue = Boolean(course.is_overdue) || course.status === 'overdue';
   if (isOverdue) {
     return {
-      text: course.badge_text || 'Overdue',
+      text: 'Overdue',
       color: '#DC2626',
     };
   }
 
-  const dueDateStr = course.due_date || course.dueDate;
-  let calculatedDaysLeft: number | null = null;
-  if (dueDateStr) {
-    try {
-      let dueTime: number | null = null;
-      if (/^\d{4}-\d{2}-\d{2}/.test(dueDateStr)) {
-        dueTime = new Date(dueDateStr.split('T')[0]).getTime();
-      } else if (/^\d{2}\/\d{2}\/\d{4}/.test(dueDateStr)) {
-        const [day, month, year] = dueDateStr.split('/');
-        dueTime = new Date(`${year}-${month}-${day}`).getTime();
-      }
-      if (dueTime) {
-        const now = new Date();
-        const todayTime = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-        ).getTime();
-        calculatedDaysLeft = Math.ceil(
-          (dueTime - todayTime) / (1000 * 60 * 60 * 24),
-        );
-      }
-    } catch {}
-  }
-
-  if (course.badge_text) {
-    const isUrgent = calculatedDaysLeft != null && calculatedDaysLeft <= 7;
+  if (course.status === 'in_progress') {
     return {
-      text: course.badge_text,
-      color: isUrgent ? '#E65100' : '#1976D2',
+      text: 'In progress',
+      color: '#1976D2',
     };
   }
 
-  if (calculatedDaysLeft != null) {
-    if (calculatedDaysLeft < 0) {
-      return {text: 'Overdue', color: '#DC2626'};
-    }
-    if (calculatedDaysLeft === 0) {
-      return {text: 'Due today', color: '#DC2626'};
-    }
-    if (calculatedDaysLeft <= 7) {
-      return {text: `${calculatedDaysLeft} days left`, color: '#E65100'};
-    }
-    return {text: `${calculatedDaysLeft} days left`, color: '#1976D2'};
+  if (course.status === 'not_started') {
+    return {
+      text: 'Not started',
+      color: '#7B1FA2',
+    };
   }
 
-  if (isNotStarted) {
-    return {text: 'Not started', color: '#7B1FA2'};
-  }
-
-  if (isInProgress) {
-    return {text: 'In progress', color: '#1976D2'};
-  }
-
-  return {text: 'Pending', color: '#4B5563'};
+  return {
+    text: course.status ? course.status.replace(/_/g, ' ') : 'Pending',
+    color: '#4B5563',
+  };
 };
 
 import {useCourses} from '../../services/courses/courses.hooks';
@@ -418,9 +378,20 @@ const CoursesScreen = () => {
             </Typography>
           ) : (
             filteredCourses.map((course: any, idx: number) => {
-              const courseTitle = course.course_name || course.title || '';
+              const courseTitle =
+                (typeof course.moodle_course === 'string' && course.moodle_course.trim() !== ''
+                  ? course.moodle_course.trim()
+                  : null) ||
+                course.course_name ||
+                course.title ||
+                '';
               const theme = getCourseTheme(courseTitle, course.id || idx);
               const badgeInfo = getBadgeInfo(course);
+              const hasPhase = Boolean(
+                course.phase &&
+                  typeof course.phase === 'string' &&
+                  course.phase.trim() !== '',
+              );
 
               const isCompleted = course.status === 'completed';
               const isOverdue = Boolean(course.is_overdue) && !isCompleted;
@@ -443,11 +414,21 @@ const CoursesScreen = () => {
                 <View key={course.id || idx} style={styles.card}>
                   {/* Top Header Hero Banner */}
                   <View style={[styles.cardHeader, {backgroundColor: theme.bg}]}>
-                    <View style={styles.badge}>
-                      <Typography
-                        style={[styles.badgeText, {color: badgeInfo.color}]}>
-                        {badgeInfo.text}
-                      </Typography>
+                    <View style={styles.cardHeaderTopRow}>
+                      <View style={styles.badge}>
+                        <Typography
+                          style={[styles.badgeText, {color: badgeInfo.color}]}>
+                          {badgeInfo.text}
+                        </Typography>
+                      </View>
+
+                      {hasPhase && (
+                        <View style={styles.phaseBadge}>
+                          <Typography style={styles.phaseBadgeText} numberOfLines={1}>
+                            {course.phase.trim()}
+                          </Typography>
+                        </View>
+                      )}
                     </View>
 
                     <View style={styles.iconWrapper}>{theme.icon}</View>
@@ -599,8 +580,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 15,
     justifyContent: 'space-between',
   },
+  cardHeaderTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 4,
+  },
   badge: {
-    alignSelf: 'flex-start',
     backgroundColor: colors.WHITE,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -610,10 +596,28 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 2,
     elevation: 1,
+    flexShrink: 1,
   },
   badgeText: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  phaseBadge: {
+    backgroundColor: colors.WHITE,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    elevation: 1,
+    flexShrink: 0,
+  },
+  phaseBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#4B5563',
   },
   iconWrapper: {
     alignItems: 'center',
