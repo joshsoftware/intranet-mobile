@@ -14,7 +14,6 @@ export const navigationRef =
 export const navigate = (name: string, params?: any) => {
   navigationRef.current?.dispatch(
     CommonActions.navigate({
-      key: `name-${Date.now()}`,
       name,
       params,
     }),

@@ -46,13 +46,32 @@ const getFullAvatarUrl = (url?: string): string | null => {
   return `https://intranet.joshsoftware.com/${trimmed}`;
 };
 
-const getInitials = (name: string) => {
-  if (!name) return '??';
-  const parts = name.trim().split(' ');
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+const getInitials = (name?: string, firstName?: string, lastName?: string) => {
+  const trimmedFirst = typeof firstName === 'string' ? firstName.trim() : '';
+  const trimmedLast = typeof lastName === 'string' ? lastName.trim() : '';
+
+  if (trimmedFirst && trimmedLast) {
+    return `${trimmedFirst[0]}${trimmedLast[0]}`.toUpperCase();
   }
-  return parts[0].substring(0, 2).toUpperCase();
+  if (trimmedFirst && !trimmedLast) {
+    return trimmedFirst.substring(0, 2).toUpperCase();
+  }
+
+  if (!name || typeof name !== 'string') return '??';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    const firstPart = parts[0].trim();
+    const lastPart = parts[parts.length - 1].trim();
+    const firstLetter = firstPart[0] || '';
+    const lastLetter = lastPart[0] || '';
+    const res = `${firstLetter}${lastLetter}`.toUpperCase();
+    return res || '??';
+  }
+  if (parts.length === 1) {
+    const single = parts[0].trim();
+    return single.substring(0, 2).toUpperCase() || '??';
+  }
+  return '??';
 };
 
 interface TeamMembersLeavesProps {

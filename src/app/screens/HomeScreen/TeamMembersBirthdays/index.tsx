@@ -46,13 +46,32 @@ const getFullAvatarUrl = (url?: string): string | null => {
   return `https://intranet.joshsoftware.com/${trimmed}`;
 };
 
-const getInitials = (name: string) => {
-  if (!name) return '??';
-  const parts = name.trim().split(' ');
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+const getInitials = (name?: string, firstName?: string, lastName?: string) => {
+  const trimmedFirst = typeof firstName === 'string' ? firstName.trim() : '';
+  const trimmedLast = typeof lastName === 'string' ? lastName.trim() : '';
+
+  if (trimmedFirst && trimmedLast) {
+    return `${trimmedFirst[0]}${trimmedLast[0]}`.toUpperCase();
   }
-  return parts[0].substring(0, 2).toUpperCase();
+  if (trimmedFirst && !trimmedLast) {
+    return trimmedFirst.substring(0, 2).toUpperCase();
+  }
+
+  if (!name || typeof name !== 'string') return '??';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    const firstPart = parts[0].trim();
+    const lastPart = parts[parts.length - 1].trim();
+    const firstLetter = firstPart[0] || '';
+    const lastLetter = lastPart[0] || '';
+    const res = `${firstLetter}${lastLetter}`.toUpperCase();
+    return res || '??';
+  }
+  if (parts.length === 1) {
+    const single = parts[0].trim();
+    return single.substring(0, 2).toUpperCase() || '??';
+  }
+  return '??';
 };
 
 interface TeamMembersBirthdaysProps {
@@ -90,9 +109,17 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
           </Typography>
         ) : (
           displayBirthdays.map((item: any, idx: number) => {
-            const name = item.name || item.user_name || item.employee_name || item.user?.name || 'Employee';
-            const dateStr = item.display_date || item.date || item.dob || item.date_of_birth || item.birthday || '';
-            const statusTag = item.status_tag || (String(dateStr).toLowerCase().includes('today') ? 'Today' : 'Upcoming');
+            const firstName = typeof item.first_name === 'string' ? item.first_name.trim() : '';
+            const lastName = typeof item.last_name === 'string' ? item.last_name.trim() : '';
+            let rawName = item.name || item.user_name || item.employee_name || item.user?.name;
+            if (!rawName && (firstName || lastName)) {
+              rawName = `${firstName} ${lastName}`.trim();
+            }
+            const name = (rawName || 'Employee').trim();
+            const rawDateStr = item.display_date || item.date || item.dob || item.date_of_birth || item.birthday || '';
+            const inDaysMatch = String(rawDateStr).match(/\((in [^)]+|today)\)/i);
+            const statusTag = item.status_tag || (inDaysMatch ? inDaysMatch[1] : (String(rawDateStr).toLowerCase().includes('today') ? 'Today' : 'Upcoming'));
+            const dateStr = String(rawDateStr).replace(/\s*\([^)]*\)/g, '').trim();
             const rawAvatar = item.avatar_url || item.avatar || item.image || item.profile_image || item.user?.avatar_url || item.user?.avatar || item.employee?.avatar_url;
             const avatarUrl = getFullAvatarUrl(rawAvatar);
             const designation = item.designation;
@@ -101,9 +128,9 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
             const hasImageError = failedImages[itemId];
             const showImage = Boolean(avatarUrl) && !hasImageError;
 
-            const initials = getInitials(name);
+            const initials = getInitials(name, firstName, lastName);
             const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-            const isToday = statusTag === 'Today' || String(dateStr).toLowerCase().includes('today');
+            const isToday = statusTag === 'Today' || String(rawDateStr).toLowerCase().includes('today');
 
             return (
               <View key={itemId} style={[styles.itemRow, idx < displayBirthdays.length - 1 && styles.itemBorder]}>

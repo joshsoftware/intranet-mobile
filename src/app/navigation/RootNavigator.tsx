@@ -64,6 +64,8 @@ const RootStack = createStackNavigator<RootStackParamList>();
 
 const screenOptions: StackNavigationOptions = {
   headerShown: false,
+  gestureEnabled: false,
+  animationEnabled: false,
 };
 
 const theme = {

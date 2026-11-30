@@ -387,11 +387,6 @@ const CoursesScreen = () => {
                 '';
               const theme = getCourseTheme(courseTitle, course.id || idx);
               const badgeInfo = getBadgeInfo(course);
-              const hasPhase = Boolean(
-                course.phase &&
-                  typeof course.phase === 'string' &&
-                  course.phase.trim() !== '',
-              );
 
               const isCompleted = course.status === 'completed';
               const isOverdue = Boolean(course.is_overdue) && !isCompleted;
@@ -421,14 +416,6 @@ const CoursesScreen = () => {
                           {badgeInfo.text}
                         </Typography>
                       </View>
-
-                      {hasPhase && (
-                        <View style={styles.phaseBadge}>
-                          <Typography style={styles.phaseBadgeText} numberOfLines={1}>
-                            {course.phase.trim()}
-                          </Typography>
-                        </View>
-                      )}
                     </View>
 
                     <View style={styles.iconWrapper}>{theme.icon}</View>
@@ -601,23 +588,6 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 11,
     fontWeight: '700',
-  },
-  phaseBadge: {
-    backgroundColor: colors.WHITE,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.06,
-    shadowRadius: 2,
-    elevation: 1,
-    flexShrink: 0,
-  },
-  phaseBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#4B5563',
   },
   iconWrapper: {
     alignItems: 'center',
