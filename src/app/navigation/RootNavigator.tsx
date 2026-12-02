@@ -98,7 +98,9 @@ const RootNavigator = () => {
   const [versionContextData, setVersionContextData] =
     useContext(VersionContext);
   const [loading, setLoading] = useState(true);
-  const [quizBypassed, setQuizBypassed] = useState(false);
+  const [bypassedQuestionId, setBypassedQuestionId] = useState<number | null>(
+    null,
+  );
 
   const isLoggedIn = Boolean(userContextData?.userData?.userId);
   const canUseAppGates =
@@ -119,9 +121,12 @@ const RootNavigator = () => {
   const shouldCheckDailyQuiz =
     canUseAppGates && locationGate === 'granted';
 
-  const {gate: dailyQuizGate, question: dailyQuizQuestion} = useDailyQuizGate(
-    shouldCheckDailyQuiz && !quizBypassed,
-  );
+  const {gate: dailyQuizGate, question: dailyQuizQuestion} =
+    useDailyQuizGate(shouldCheckDailyQuiz);
+
+  const quizBypassed =
+    dailyQuizQuestion?.question_id != null &&
+    bypassedQuestionId === dailyQuizQuestion.question_id;
 
   useEffect(() => {
     const run = async () => {
@@ -169,7 +174,7 @@ const RootNavigator = () => {
   }, [setUserContextData, setVersionContextData]);
 
   useEffect(() => {
-    setQuizBypassed(false);
+    setBypassedQuestionId(null);
   }, [userContextData?.userData?.userId]);
 
   const isLocationLoading = canUseAppGates && locationGate === 'loading';
@@ -226,8 +231,11 @@ const RootNavigator = () => {
               options={{gestureEnabled: false}}>
               {() => (
                 <QuestionOfTheDayScreen
+                  key={dailyQuizQuestion!.question_id}
                   question={dailyQuizQuestion!}
-                  onCompleted={() => setQuizBypassed(true)}
+                  onCompleted={() =>
+                    setBypassedQuestionId(dailyQuizQuestion!.question_id)
+                  }
                 />
               )}
             </RootStack.Screen>

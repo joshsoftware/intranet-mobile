@@ -1,4 +1,5 @@
-import {useMemo} from 'react';
+import {useEffect, useMemo, useRef} from 'react';
+import {AppState, AppStateStatus} from 'react-native';
 import {useMutation, useQuery} from '@tanstack/react-query';
 import {AxiosError, AxiosResponse} from 'axios';
 
@@ -96,6 +97,28 @@ export const useDailyQuizGate = (enabled: boolean) => {
     staleTime: 0,
     retry: 2,
   });
+
+  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
+    const subscription = AppState.addEventListener(
+      'change',
+      (nextState: AppStateStatus) => {
+        const wasBackground = appStateRef.current !== 'active';
+        appStateRef.current = nextState;
+
+        if (wasBackground && nextState === 'active') {
+          refetch();
+        }
+      },
+    );
+
+    return () => subscription.remove();
+  }, [enabled, refetch]);
 
   const response = data?.data;
   const status = response?.status;
