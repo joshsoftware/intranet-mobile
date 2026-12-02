@@ -252,6 +252,17 @@ function Calendar() {
     return `${year}-${m}-01`;
   }, [year, monthIndex]);
 
+  const actionRequiredBanner = showActionRequired ? (
+    <View style={styles.actionRequiredContainer}>
+      <View style={styles.actionRequiredBadge}>
+        <Typography style={styles.actionBadgeLabel}>ACTION REQUIRED</Typography>
+        <Typography style={styles.actionBadgeText}>
+          You have {absentCount} {absentCount === 1 ? 'absent day' : 'absent days'} this month. Please submit regularisation or leave application.
+        </Typography>
+      </View>
+    </View>
+  ) : null;
+
   return (
     <View style={styles.container}>
       {/* Header Row */}
@@ -312,18 +323,6 @@ function Calendar() {
         </View>
       </View>
 
-      {/* Action Required Badge (absent_days > 0 and last 5 days of month or past month) */}
-      {showActionRequired && (
-        <View style={styles.actionRequiredContainer}>
-          <View style={styles.actionRequiredBadge}>
-            <Typography style={styles.actionBadgeLabel}>ACTION REQUIRED</Typography>
-            <Typography style={styles.actionBadgeText}>
-              You have {absentCount} {absentCount === 1 ? 'absent day' : 'absent days'} this month. Please submit regularisation or leave application.
-            </Typography>
-          </View>
-        </View>
-      )}
-
       {/* Expandable Calendar Area */}
       {isExpanded ? (
         <View style={styles.calendarWrapper} {...panResponder.panHandlers}>
@@ -343,29 +342,73 @@ function Calendar() {
           {/* Legend */}
           <View style={styles.legendContainer}>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: colors.LIGHT_GREEN_BACKGROUND}]} />
+              <View
+                style={[
+                  styles.legendDot,
+                  {
+                    backgroundColor: colors.LIGHT_GREEN_BACKGROUND,
+                    borderColor: colors.CALENDAR_PRESENT_TEXT,
+                  },
+                ]}
+              />
               <Typography style={styles.legendText}>Present</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: colors.LIGHT_RED_BACKGROUND}]} />
+              <View
+                style={[
+                  styles.legendDot,
+                  {
+                    backgroundColor: colors.LIGHT_RED_BACKGROUND,
+                    borderColor: colors.CALENDAR_ACTION_TEXT,
+                  },
+                ]}
+              />
               <Typography style={styles.legendText}>Action</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: colors.YELLOW_BACKGROUND}]} />
+              <View
+                style={[
+                  styles.legendDot,
+                  {
+                    backgroundColor: colors.YELLOW_BACKGROUND,
+                    borderColor: colors.CALENDAR_PENDING_TEXT,
+                  },
+                ]}
+              />
               <Typography style={styles.legendText}>Pending</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: colors.LIGHT_BLUE_BACKGROUND}]} />
+              <View
+                style={[
+                  styles.legendDot,
+                  {
+                    backgroundColor: colors.LIGHT_BLUE_BACKGROUND,
+                    borderColor: colors.CALENDAR_LEAVE_TEXT,
+                  },
+                ]}
+              />
               <Typography style={styles.legendText}>Leave</Typography>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, {backgroundColor: colors.GRAY_BACKGROUND}]} />
+              <View
+                style={[
+                  styles.legendDot,
+                  {
+                    backgroundColor: colors.GRAY_BACKGROUND,
+                    borderColor: colors.CALENDAR_HOLIDAY_TEXT,
+                  },
+                ]}
+              />
               <Typography style={styles.legendText}>Holiday</Typography>
             </View>
           </View>
 
-          {/* Hide Calendar Toggle */}
           <View style={styles.divider} />
+
+          {/* Action Required Badge (absent_days > 0 and last 5 days of month or past month) */}
+          {actionRequiredBanner}
+
+          {/* Hide Calendar Toggle */}
           <TouchableOpacity
             style={styles.actionButton}
             onPress={() => setIsExpanded(false)}>
@@ -375,6 +418,8 @@ function Calendar() {
         </View>
       ) : (
         <>
+          {actionRequiredBanner}
+
           <View style={styles.divider} />
           <TouchableOpacity
             style={styles.actionButton}
@@ -518,11 +563,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    borderWidth: 0.5,
-    borderColor: 'rgba(0,0,0,0.15)',
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 1,
   },
   legendText: {
     fontSize: 11,

@@ -145,8 +145,6 @@ const styles = StyleSheet.create({
   },
   activeSegmentTab: {
     backgroundColor: colors.WHITE,
-    borderWidth: 1.5,
-    borderColor: colors.PRIMARY,
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
