@@ -197,13 +197,15 @@ const RootNavigator = () => {
 
   return (
     <NavigationContainer
+      key={userContextData ? 'auth' : 'guest'}
       linking={userContextData ? linking : undefined}
       theme={theme}
       ref={navigationRef}
       onReady={() => RNBootSplash.hide({fade: true})}>
       <RootStack.Navigator
+        detachInactiveScreens={false}
         screenOptions={screenOptions}
-        initialRouteName={DRAWER}>
+        initialRouteName={userContextData ? DRAWER : LOGIN_SCREEN}>
         {versionContextData === null || versionContextData.version === null ? (
           <RootStack.Screen name={NO_VERSION} component={NoVersionScreen} />
         ) : versionContextData.needsUpdate ? (

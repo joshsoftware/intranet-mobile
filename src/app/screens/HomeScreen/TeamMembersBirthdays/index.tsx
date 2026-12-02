@@ -1,9 +1,9 @@
-import React, {useState} from 'react';
-import {StyleSheet, View, TouchableOpacity, Image} from 'react-native';
-import Animated, {FadeInDown} from 'react-native-reanimated';
+import React, { useState } from 'react';
+import { StyleSheet, View, TouchableOpacity, Image } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import Typography from '../../../components/typography';
 import colors from '../../../constant/colors';
-import Svg, {Path} from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 const ChevronDownIcon = () => (
   <Svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -29,7 +29,7 @@ const ChevronUpIcon = () => (
   </Svg>
 );
 
-import {useTeamMembersBirthdays} from '../dashboard.hooks';
+import { useTeamMembersBirthdays } from '../dashboard.hooks';
 
 const AVATAR_COLORS = ['#E8F5E9', '#FFF3E0', '#EBF3FF', '#F3E5F5', '#FFF8E1'];
 
@@ -78,16 +78,16 @@ interface TeamMembersBirthdaysProps {
   selectedMonth?: string;
 }
 
-const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMonth = 'September'}) => {
+const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({ selectedMonth = 'September' }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const {data: birthdayList = [], isLoading} = useTeamMembersBirthdays();
+  const { data: birthdayList = [], isLoading } = useTeamMembersBirthdays();
   const AnimatedView = Animated.View as any;
 
   const displayBirthdays = isExpanded ? birthdayList : birthdayList.slice(0, 3);
 
   const handleImageError = (id: string) => {
-    setFailedImages(prev => ({...prev, [id]: true}));
+    setFailedImages(prev => ({ ...prev, [id]: true }));
   };
 
   return (
@@ -96,7 +96,7 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
       <View style={styles.headerRow}>
         <View>
           <Typography style={styles.categoryLabel}>🎂 BIRTHDAYS</Typography>
-          <Typography style={styles.cardTitle}>Upcoming Birthdays</Typography>
+          <Typography style={styles.cardTitle}>In a Week</Typography>
         </View>
         <Typography style={styles.countBadge}>{birthdayList.length} birthdays</Typography>
       </View>
@@ -104,7 +104,7 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
       {/* Birthday List Items */}
       <View style={styles.listContainer}>
         {birthdayList.length === 0 ? (
-          <Typography style={{paddingVertical: 12, color: colors.QUATERNARY_TEXT, textAlign: 'center'}}>
+          <Typography style={{ paddingVertical: 12, color: colors.QUATERNARY_TEXT, textAlign: 'center' }}>
             {isLoading ? 'Loading birthdays...' : 'No upcoming birthdays for team members'}
           </Typography>
         ) : (
@@ -122,7 +122,6 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
             const dateStr = String(rawDateStr).replace(/\s*\([^)]*\)/g, '').trim();
             const rawAvatar = item.avatar_url || item.avatar || item.image || item.profile_image || item.user?.avatar_url || item.user?.avatar || item.employee?.avatar_url;
             const avatarUrl = getFullAvatarUrl(rawAvatar);
-            const designation = item.designation;
 
             const itemId = String(item.id || item.user_id || `${name}-${idx}`);
             const hasImageError = failedImages[itemId];
@@ -137,12 +136,12 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
                 {/* Initials Avatar or Image */}
                 {showImage ? (
                   <Image
-                    source={{uri: avatarUrl!}}
+                    source={{ uri: avatarUrl! }}
                     style={styles.avatarImage}
                     onError={() => handleImageError(itemId)}
                   />
                 ) : (
-                  <View style={[styles.avatar, {backgroundColor: avatarBg}]}>
+                  <View style={[styles.avatar, { backgroundColor: avatarBg }]}>
                     <Typography style={styles.avatarText}>{initials}</Typography>
                   </View>
                 )}
@@ -150,9 +149,7 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({selectedMont
                 {/* Member Details */}
                 <View style={styles.memberInfo}>
                   <Typography style={styles.memberName}>{name}</Typography>
-                  <Typography style={styles.memberDate}>
-                    {dateStr}{designation ? ` · ${designation}` : ''}
-                  </Typography>
+                  <Typography style={styles.memberDate}>{dateStr}</Typography>
                 </View>
 
                 {/* Status Tag */}
@@ -197,7 +194,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E8ECEF',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
     elevation: 2,

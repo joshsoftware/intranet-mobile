@@ -1,9 +1,9 @@
-import React, {useState} from 'react';
-import {StyleSheet, View, TouchableOpacity, Image} from 'react-native';
-import Animated, {FadeInDown} from 'react-native-reanimated';
+import React, { useState } from 'react';
+import { StyleSheet, View, TouchableOpacity, Image } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import Typography from '../../../components/typography';
 import colors from '../../../constant/colors';
-import Svg, {Path} from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 const ChevronDownIcon = () => (
   <Svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -29,7 +29,7 @@ const ChevronUpIcon = () => (
   </Svg>
 );
 
-import {useTeamMembersLeaves} from '../dashboard.hooks';
+import { useTeamMembersLeaves } from '../dashboard.hooks';
 
 const AVATAR_COLORS = ['#E8F5E9', '#EBF3FF', '#FFF3E0', '#F3E5F5', '#FFF8E1'];
 
@@ -78,16 +78,16 @@ interface TeamMembersLeavesProps {
   selectedMonth?: string;
 }
 
-const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({selectedMonth = 'September'}) => {
+const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({ selectedMonth = 'September' }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const {data: leaveList = [], isLoading} = useTeamMembersLeaves();
+  const { data: leaveList = [], isLoading } = useTeamMembersLeaves();
   const AnimatedView = Animated.View as any;
 
   const displayLeaves = isExpanded ? leaveList : leaveList.slice(0, 3);
 
   const handleImageError = (id: string) => {
-    setFailedImages(prev => ({...prev, [id]: true}));
+    setFailedImages(prev => ({ ...prev, [id]: true }));
   };
 
   return (
@@ -96,7 +96,7 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({selectedMonth = 'S
       <View style={styles.headerRow}>
         <View>
           <Typography style={styles.categoryLabel}>LEAVES</Typography>
-          <Typography style={styles.cardTitle}>Upcoming Leaves</Typography>
+          <Typography style={styles.cardTitle}>In a Month</Typography>
         </View>
         <Typography style={styles.countBadge}>{leaveList.length} leaves</Typography>
       </View>
@@ -104,7 +104,7 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({selectedMonth = 'S
       {/* Leave List Items */}
       <View style={styles.listContainer}>
         {leaveList.length === 0 ? (
-          <Typography style={{paddingVertical: 12, color: colors.QUATERNARY_TEXT, textAlign: 'center'}}>
+          <Typography style={{ paddingVertical: 12, color: colors.QUATERNARY_TEXT, textAlign: 'center' }}>
             {isLoading ? 'Loading leaves...' : 'No upcoming leaves for team members'}
           </Typography>
         ) : (
@@ -132,12 +132,12 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({selectedMonth = 'S
                 {/* Initials Avatar or Image */}
                 {showImage ? (
                   <Image
-                    source={{uri: avatarUrl!}}
+                    source={{ uri: avatarUrl! }}
                     style={styles.avatarImage}
                     onError={() => handleImageError(itemId)}
                   />
                 ) : (
-                  <View style={[styles.avatar, {backgroundColor: avatarBg}]}>
+                  <View style={[styles.avatar, { backgroundColor: avatarBg }]}>
                     <Typography style={styles.avatarText}>{initials}</Typography>
                   </View>
                 )}
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E8ECEF',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
     elevation: 2,

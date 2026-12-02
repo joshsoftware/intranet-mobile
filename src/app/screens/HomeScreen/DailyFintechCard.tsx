@@ -19,6 +19,7 @@ const ChevronRightIcon = () => (
 );
 
 import {useFintechSemesterSummary} from './dashboard.hooks';
+import {shortenMonthNames} from '../../utils/date';
 
 const DailyFintechCard = () => {
   const navigation = useNavigation<any>();
@@ -66,7 +67,7 @@ const DailyFintechCard = () => {
           <Typography style={styles.cardTitle}>6-Month Summary</Typography>
         </View>
         <Typography style={styles.dateRange}>
-          {semester?.label || ''}
+          {shortenMonthNames(semester?.label)}
         </Typography>
       </View>
 

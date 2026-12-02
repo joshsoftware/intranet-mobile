@@ -61,10 +61,47 @@ const ChevronRightIcon = () => (
 
 const theme = {
   textDayFontSize: 14,
-  todayTextColor: colors.PRIMARY,
+  todayTextColor: '#2d4150',
+  textDayStyle: {
+    marginTop: 0,
+    textAlign: 'center' as const,
+    includeFontPadding: false,
+    textAlignVertical: 'center' as const,
+  },
   monthTextColor: colors.PRIMARY,
   textMonthFontSize: 14,
   textMonthFontWeight: 'bold' as 'bold',
+  'stylesheet.dot': {
+    dot: {
+      width: 0,
+      height: 0,
+      marginTop: 0,
+      marginHorizontal: 0,
+      opacity: 0,
+    },
+  },
+  'stylesheet.day.basic': {
+    base: {
+      width: 32,
+      height: 32,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    today: {
+      borderRadius: 16,
+      borderWidth: 1.5,
+      borderColor: colors.CALENDAR_LEAVE_TEXT,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    todayText: {
+      color: '#2d4150',
+      marginTop: 0,
+      textAlign: 'center' as const,
+      includeFontPadding: false,
+      textAlignVertical: 'center' as const,
+    },
+  },
   'stylesheet.calendar.header': {
     header: {
       justifyContent: 'flex-start',
@@ -240,35 +277,35 @@ function Calendar() {
       {/* Attendance Stats Summary Row */}
       <View style={styles.statsSummaryRow}>
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: colors.LIGHT_GREEN_BACKGROUND}]}>
+          <Typography style={[styles.statValue, {color: colors.CALENDAR_PRESENT_TEXT}]}>
             {presentCount}
           </Typography>
           <Typography style={styles.statLabel}>Present</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: colors.LIGHT_RED_BACKGROUND}]}>
+          <Typography style={[styles.statValue, {color: colors.CALENDAR_ACTION_TEXT}]}>
             {absentCount}
           </Typography>
           <Typography style={styles.statLabel}>Action</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: colors.YELLOW_BACKGROUND}]}>
+          <Typography style={[styles.statValue, {color: colors.CALENDAR_PENDING_TEXT}]}>
             {pendingLeavesCount}
           </Typography>
           <Typography style={styles.statLabel}>Pending</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: colors.LIGHT_BLUE_BACKGROUND}]}>
+          <Typography style={[styles.statValue, {color: colors.CALENDAR_LEAVE_TEXT}]}>
             {approvedLeavesCount}
           </Typography>
           <Typography style={styles.statLabel}>Leave</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: colors.GRAY_BACKGROUND}]}>
+          <Typography style={[styles.statValue, {color: colors.CALENDAR_HOLIDAY_TEXT}]}>
             {holidaysCount}
           </Typography>
           <Typography style={styles.statLabel}>Holiday</Typography>

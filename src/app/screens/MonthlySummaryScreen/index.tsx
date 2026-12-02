@@ -217,6 +217,7 @@ const MONTHS_DATA: MonthSummaryItem[] = [
 ];
 
 import {useFintechSemesterSummary} from '../HomeScreen/dashboard.hooks';
+import {shortenMonthNames} from '../../utils/date';
 
 import Header from '../../components/header';
 
@@ -249,9 +250,11 @@ const MonthlySummaryScreen = () => {
       <ScrollView contentContainerStyle={styles.content}>
         {/* Title Header */}
         <View style={styles.titleRow}>
-          <Typography style={styles.sectionCategory}>DAILY FINTECH QUESTIONS</Typography>
+          <Typography style={styles.sectionCategory} numberOfLines={1}>
+            DAILY FINTECH QUESTIONS
+          </Typography>
           <Typography style={styles.dateRange}>
-            {semester?.label || ''}
+            {shortenMonthNames(semester?.label)}
           </Typography>
         </View>
 
@@ -319,7 +322,13 @@ const MonthlySummaryScreen = () => {
                   ]}>
                   {/* Card Header Header */}
                   <View style={styles.cardHeader}>
-                    <Typography style={styles.monthTitle}>{item.label}</Typography>
+                    <Typography
+                      style={[
+                        styles.monthTitle,
+                        isUpcoming && styles.upcomingMonthTitle,
+                      ]}>
+                      {shortenMonthNames(item.label || item.short_label)}
+                    </Typography>
 
                     <View style={styles.headerRight}>
                       {isInProgress && (
@@ -432,16 +441,17 @@ const styles = StyleSheet.create({
   },
   sectionCategory: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: 'bold',
     color: colors.QUATERNARY_TEXT,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
   dateRange: {
-    fontSize: 13,
+    fontSize: 12,
     color: colors.QUATERNARY_TEXT,
     fontWeight: '600',
     textAlign: 'right',
+    flexShrink: 0,
   },
   timelineContainer: {
     position: 'relative',
@@ -512,8 +522,9 @@ const styles = StyleSheet.create({
   },
   upcomingCard: {
     borderStyle: 'dashed',
-    borderColor: '#D0D5DD',
-    backgroundColor: '#FAFAFC',
+    borderColor: '#E4E7EC',
+    backgroundColor: '#F5F6F8',
+    opacity: 0.75,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -524,6 +535,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#1D2939',
+  },
+  upcomingMonthTitle: {
+    color: '#98A2B3',
+    fontWeight: '500',
   },
   headerRight: {
     flexDirection: 'row',
