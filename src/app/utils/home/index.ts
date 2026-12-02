@@ -29,7 +29,7 @@ const dateTypes: Record<string, {color: string; type: string}> = {
   weekends: {
     color: colors.TRANSPARENT,
     type: 'weekends',
-  }
+  },
 };
 
 export const generateMarkedDates = (data: Record<string, string[]>) => {
@@ -89,6 +89,7 @@ export const generateMarkedDates = (data: Record<string, string[]>) => {
       };
     });
   });
+
   return result;
 };
 

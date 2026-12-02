@@ -42,5 +42,9 @@ export const googleSignIn = async () => {
 };
 
 export const googleSignOut = async () => {
-  await GoogleSignin.signOut();
+  try {
+    await GoogleSignin.signOut();
+  } catch {
+    // Ignore sign-out errors when no Google session is active.
+  }
 };

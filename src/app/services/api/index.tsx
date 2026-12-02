@@ -3,6 +3,7 @@ import axios, {AxiosInstance, AxiosRequestConfig} from 'axios';
 import Config from 'react-native-config';
 
 import AsyncStore from '../asyncStorage';
+import PeerlyAsyncStore from '../../Peerly/services/peerlyAsyncStorage';
 import UserContext from '../../context/user.context';
 import {googleSignOut} from '../auth/google.auth';
 
@@ -31,6 +32,9 @@ export const Interceptor: FC<PropsWithChildren> = ({children}) => {
         if (isTokenInvalid) {
           await AsyncStore.removeItem(AsyncStore.AUTH_TOKEN_KEY);
           await AsyncStore.removeItem(AsyncStore.USER_DATA);
+          await PeerlyAsyncStore.removeItem(
+            PeerlyAsyncStore.PEERLY_AUTH_TOKEN_KEY,
+          );
           await googleSignOut();
           setUserContext(null);
         }

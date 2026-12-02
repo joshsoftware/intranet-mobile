@@ -50,8 +50,11 @@ const DrawerContent = (props: any) => {
       {
         text: 'OK',
         onPress: async () => {
-          await logoutIntranet();
-          setUserContextData(null);
+          try {
+            await logoutIntranet();
+          } finally {
+            setUserContextData(null);
+          }
         },
       },
     ]);

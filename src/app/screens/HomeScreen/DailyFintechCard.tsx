@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F4F7FF',
     borderRadius: 12,
     padding: 12,
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
   statNumber: {
     fontSize: 22,
@@ -176,16 +176,19 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#101828',
     marginBottom: 2,
+    textAlign: 'center',
   },
   statLabel: {
     fontSize: 13,
     fontWeight: '600',
     color: '#475467',
+    textAlign: 'center',
   },
   statSubText: {
     fontSize: 11,
     color: '#667085',
     marginTop: 2,
+    textAlign: 'center',
   },
   blueSubText: {
     color: colors.PRIMARY,

@@ -61,6 +61,7 @@ const ChevronRightIcon = () => (
 
 const theme = {
   textDayFontSize: 14,
+  todayTextColor: colors.PRIMARY,
   monthTextColor: colors.PRIMARY,
   textMonthFontSize: 14,
   textMonthFontWeight: 'bold' as 'bold',
@@ -239,35 +240,35 @@ function Calendar() {
       {/* Attendance Stats Summary Row */}
       <View style={styles.statsSummaryRow}>
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: '#10B981'}]}>
+          <Typography style={[styles.statValue, {color: colors.LIGHT_GREEN_BACKGROUND}]}>
             {presentCount}
           </Typography>
           <Typography style={styles.statLabel}>Present</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: '#EF4444'}]}>
+          <Typography style={[styles.statValue, {color: colors.LIGHT_RED_BACKGROUND}]}>
             {absentCount}
           </Typography>
           <Typography style={styles.statLabel}>Action</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: '#F59E0B'}]}>
+          <Typography style={[styles.statValue, {color: colors.YELLOW_BACKGROUND}]}>
             {pendingLeavesCount}
           </Typography>
           <Typography style={styles.statLabel}>Pending</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: colors.PRIMARY}]}>
+          <Typography style={[styles.statValue, {color: colors.LIGHT_BLUE_BACKGROUND}]}>
             {approvedLeavesCount}
           </Typography>
           <Typography style={styles.statLabel}>Leave</Typography>
         </View>
 
         <View style={styles.statItem}>
-          <Typography style={[styles.statValue, {color: '#6B7280'}]}>
+          <Typography style={[styles.statValue, {color: colors.GRAY_BACKGROUND}]}>
             {holidaysCount}
           </Typography>
           <Typography style={styles.statLabel}>Holiday</Typography>
@@ -323,10 +324,6 @@ function Calendar() {
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, {backgroundColor: colors.GRAY_BACKGROUND}]} />
               <Typography style={styles.legendText}>Holiday</Typography>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={styles.todayRingDot} />
-              <Typography style={styles.legendText}>Today</Typography>
             </View>
           </View>
 
@@ -470,9 +467,9 @@ const styles = StyleSheet.create({
   },
   legendContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 12,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 14,
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
@@ -481,25 +478,17 @@ const styles = StyleSheet.create({
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
   },
   legendDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    borderWidth: 0.5,
-    borderColor: 'rgba(0,0,0,0.15)',
-  },
-  todayRingDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: colors.PRIMARY,
-    backgroundColor: 'transparent',
+    borderWidth: 0.5,
+    borderColor: 'rgba(0,0,0,0.15)',
   },
   legendText: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#475467',
   },
 });
