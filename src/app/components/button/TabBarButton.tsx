@@ -12,14 +12,17 @@ interface Props {
 }
 
 const TabBarButton = ({active, title, icon: Icon, onPress}: Props) => {
+  const iconColor = active ? colors.WHITE : colors.SECONDARY;
+
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <View
+        key={`${title}-${active}`}
         style={[
           styles.iconContainer,
-          active ? styles.iconContainerActive : {},
+          active && styles.iconContainerActive,
         ]}>
-        <Icon fill={active ? colors.WHITE : colors.SECONDARY} />
+        <Icon width={20} height={20} fill={iconColor} color={iconColor} />
       </View>
       <Text style={[styles.title, active ? styles.titleActive : {}]}>
         {title}
@@ -41,12 +44,19 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   iconContainer: {
-    padding: 11,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    width: 44,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    backgroundColor: colors.TRANSPARENT,
+    borderBottomLeftRadius: 22,
+    borderBottomRightRadius: 22,
   },
   iconContainerActive: {
     backgroundColor: colors.PRIMARY,
+    borderBottomLeftRadius: 22,
+    borderBottomRightRadius: 22,
   },
 });
 
