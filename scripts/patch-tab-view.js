@@ -34,26 +34,12 @@ const filesToPatch = [
     search: "const useNativeDriver = Platform.OS !== 'web';",
     replace: "const useNativeDriver = Platform.OS !== 'web' && Platform.OS !== 'ios';",
   },
-  // Permanent fix for React Native 0.85.1 C++ ABI mismatch with React-Core-prebuilt (23 undefined symbols)
+  // react-native-date-picker@5.0.13 uses legacy NativeModules.RNDatePicker on iOS
+  // (RNDatePickerManager does not conform to RCTModuleProvider / RCTTurboModule).
   {
-    filePath: path.join(projectRoot, 'node_modules/react-native/ReactCommon/react/renderer/debug/flags.h'),
-    search: '#if defined(REACT_NATIVE_DEBUG) || defined(RN_ENABLE_DEBUG_STRING_CONVERTIBLE)',
-    replace: '#if defined(RN_ENABLE_DEBUG_STRING_CONVERTIBLE) && RN_ENABLE_DEBUG_STRING_CONVERTIBLE',
-  },
-  {
-    filePath: path.join(projectRoot, 'ios/Pods/Headers/Public/React-rendererdebug/react/renderer/debug/flags.h'),
-    search: '#if defined(REACT_NATIVE_DEBUG) || defined(RN_ENABLE_DEBUG_STRING_CONVERTIBLE)',
-    replace: '#if defined(RN_ENABLE_DEBUG_STRING_CONVERTIBLE) && RN_ENABLE_DEBUG_STRING_CONVERTIBLE',
-  },
-  {
-    filePath: path.join(projectRoot, 'node_modules/react-native/ReactCommon/react/renderer/core/Sealable.h'),
-    search: '#ifndef REACT_NATIVE_DEBUG',
-    replace: '#if 1 // Fix Sealable ABI mismatch with React-Core-prebuilt',
-  },
-  {
-    filePath: path.join(projectRoot, 'ios/Pods/Headers/Public/React-Fabric/react/renderer/core/Sealable.h'),
-    search: '#ifndef REACT_NATIVE_DEBUG',
-    replace: '#if 1 // Fix Sealable ABI mismatch with React-Core-prebuilt',
+    filePath: path.join(projectRoot, 'node_modules/react-native-date-picker/package.json'),
+    search: `"ios": {\n      "componentProvider": {\n        "RNDatePicker": "RNDatePicker"\n      },\n      "modulesProvider": {\n        "RNDatePicker": "RNDatePickerManager"\n      }\n    }`,
+    replace: `"ios": {\n      "componentProvider": {\n        "RNDatePicker": "RNDatePicker"\n      }\n    }`,
   },
 ];
 

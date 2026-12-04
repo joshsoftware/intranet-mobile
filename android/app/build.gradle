@@ -72,7 +72,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -168,8 +168,8 @@ android {
         // targetSdkVersion rootProject.ext.targetSdkVersion
         minSdk 24
         targetSdk 36
-        versionCode 53
-        versionName "2.9.3"
+        versionCode 56
+        versionName "2.9.6"
 
         ndk {
             abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
@@ -190,7 +190,7 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             // Signing comes from productFlavors (prod/dev → release, stage → stageUpload)
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
 
@@ -223,5 +223,8 @@ configurations.all {
         force "androidx.core:core-ktx:1.15.0"
         // Force newer SoLoader for better library resolution
         force "com.facebook.soloader:soloader:0.12.1"
+        // Force 16 KB RELRO-aligned SQLite native binary (from async-storage transitive dep)
+        force "androidx.sqlite:sqlite-bundled:2.6.2"
+        force "androidx.sqlite:sqlite-bundled-android:2.6.2"
     }
 }

@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.WHITE,
     borderTopEndRadius: 30,
     borderTopStartRadius: 30,
+    maxHeight: Platform.OS === 'android' ? '100%' : undefined,
   },
   title: {
     color: colors.SECONDARY,

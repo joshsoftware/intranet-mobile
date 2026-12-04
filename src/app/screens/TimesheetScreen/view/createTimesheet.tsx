@@ -1,5 +1,13 @@
-import React, {memo, useCallback, useEffect, useState} from 'react';
-import {Alert, Dimensions, Keyboard, Platform, StyleSheet, View} from 'react-native';
+import React, {memo, useCallback, useEffect, useRef, useState} from 'react';
+import {
+  Alert,
+  Keyboard,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
 import {useIsKeyboardShown} from '../../../hooks/useIsKeyboardShown';
@@ -52,7 +60,21 @@ const CreateTimesheet = ({
   const [isFormVisible, setIsFormVisible] = useState<boolean>(true);
   const [isShowToast, setIsShowToast] = useState<Boolean>(false);
   const [disableSave, setDisableSave] = useState(false);
-  const {isKeyboardShown} = useIsKeyboardShown();
+  const {isKeyboardShown: rawKeyboardShown, keyboardHeight} =
+    useIsKeyboardShown();
+  const isKeyboardShown =
+    rawKeyboardShown && (Platform.OS === 'ios' || keyboardHeight >= 100);
+  const {height: windowHeight} = useWindowDimensions();
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'android' && isKeyboardShown && isFormVisible) {
+      const timer = setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({animated: true});
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isFormVisible, isKeyboardShown]);
 
   const {
     mutate,
@@ -236,69 +258,82 @@ const CreateTimesheet = ({
       onBackButtonPress={resetStates}
       onBackdropPress={resetStates}
       onModalHide={onModalHide}
-      contentStyle={styles.main}>
-      <View style={styles.form}>
-        <Typography type="title" style={styles.title}>
-          Add Timesheet {userName && `for ${userName}`}
-        </Typography>
+      contentStyle={[
+        styles.main,
+        {height: '100%', maxHeight: windowHeight * 0.9},
+      ]}>
+      <View style={[styles.form, isKeyboardShown && styles.formKeyboardOpen]}>
+        <ScrollView
+          ref={scrollViewRef}
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[
+            styles.formScrollContent,
+            isKeyboardShown && styles.formScrollContentKeyboardOpen,
+          ]}>
+          <Typography type="title" style={styles.title}>
+            Add Timesheet {userName && `for ${userName}`}
+          </Typography>
 
-        <TimesheetForm
-          onSubmit={onAddTimesheet}
-          isFormVisible={isFormVisible}
-          defaultData={formDefaultData}
-          defaultDate={defaultDate}
-          toggleForm={toggleForm}
-          userId={userId}
-        />
+          <TimesheetForm
+            onSubmit={onAddTimesheet}
+            isFormVisible={isFormVisible}
+            defaultData={formDefaultData}
+            defaultDate={defaultDate}
+            toggleForm={toggleForm}
+            userId={userId}
+          />
+        </ScrollView>
       </View>
-      <Touchable type="opacity" onPress={toggleForm} style={styles.arrow}>
-        {isFormVisible ? (
-          <ArrowUp width={22} height={22} />
-        ) : (
-          <ArrowDown width={22} height={22} />
-        )}
-      </Touchable>
 
-      {isPartiallyFailed && (
-        <Typography type="error" style={styles.errorText}>
-          {message}
-        </Typography>
+      {!isKeyboardShown && (
+        <>
+          <Touchable type="opacity" onPress={toggleForm} style={styles.arrow}>
+            {isFormVisible ? (
+              <ArrowUp width={22} height={22} />
+            ) : (
+              <ArrowDown width={22} height={22} />
+            )}
+          </Touchable>
+
+          {isPartiallyFailed && (
+            <Typography type="error" style={styles.errorText}>
+              {message}
+            </Typography>
+          )}
+
+          <View style={styles.list}>
+            <SectionListTimesheet
+              isLoading={false}
+              showEmptyListIcon={false}
+              sections={addedTimesheet}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              keyExtractor={timesheetSectionListKeyExtractor}
+              emptyListMessage={strings.NO_TIMESHEET_ADDED}
+            />
+          </View>
+
+          <View style={styles.btns}>
+            <Button title="Cancel" type="secondary" onPress={resetStates} />
+            <Button
+              title="Save"
+              type="primary"
+              onPress={onSave}
+              isLoading={isLoading}
+              disabled={!addedTimesheet.length || disableSave}
+            />
+          </View>
+        </>
       )}
-
-      <View style={styles.list}>
-        <SectionListTimesheet
-          isLoading={false}
-          showEmptyListIcon={false}
-          sections={addedTimesheet}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          keyExtractor={timesheetSectionListKeyExtractor}
-          emptyListMessage={strings.NO_TIMESHEET_ADDED}
-        />
-      </View>
-
-      <View
-        style={[styles.btns, isKeyboardShown && styles.hiddenBtns]}
-        pointerEvents={isKeyboardShown ? 'none' : 'auto'}>
-        <Button title="Cancel" type="secondary" onPress={resetStates} />
-        <Button
-          title="Save"
-          type="primary"
-          onPress={onSave}
-          isLoading={isLoading}
-          disabled={!addedTimesheet.length || disableSave}
-        />
-      </View>
     </Modal>
   );
 };
 
-const {height: screenHeight} = Dimensions.get('window');
-
 const styles = StyleSheet.create({
   main: {
-    marginTop: screenHeight * 0.1,
-    height: screenHeight * 0.9,
+    width: '100%',
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
     justifyContent: 'flex-start',
@@ -337,12 +372,26 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.23,
     shadowRadius: 2.62,
-    borderRadius: 30,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
     zIndex: 1,
     backgroundColor: colors.WHITE,
-    paddingBottom: 40,
     width: '100%',
+    maxHeight: '100%',
+    flexShrink: 1,
+  },
+  formKeyboardOpen: {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+  formScrollContent: {
     paddingHorizontal: 16,
+    paddingBottom: 40,
+  },
+  formScrollContentKeyboardOpen: {
+    paddingBottom: 16,
   },
   btns: {
     gap: 8,
@@ -352,13 +401,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingHorizontal: 16,
     width: '100%',
-  },
-  hiddenBtns: {
-    opacity: 0,
-    height: 0,
-    overflow: 'hidden',
-    marginVertical: 0,
-    paddingVertical: 0,
   },
   btnText: {
     color: colors.PRIMARY,

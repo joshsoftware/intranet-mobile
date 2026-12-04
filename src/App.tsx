@@ -3,8 +3,13 @@ import 'react-native-gesture-handler';
 import React, {useState, useEffect} from 'react';
 import {StatusBar} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+} from 'react-native-safe-area-context';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Toast from './app/components/toast';
+import {ModalPortalOutlet, ModalPortalProvider} from './app/components/modal/ModalPortal';
 
 import {Interceptor} from './app/services/api';
 import RootNavigator from './app/navigation/RootNavigator';
@@ -121,20 +126,25 @@ const App = () => {
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{flex: 1}}>
-        <VersionContext.Provider value={versionContextValue}>
-          <UserContext.Provider value={userContextValue}>
-            <Interceptor>
-              <QueryClientProvider client={queryClient}>
-                <StatusBar
-                  backgroundColor={colors.PRIMARY}
-                  barStyle="light-content"
-                />
-                <RootNavigator />
-              </QueryClientProvider>
-            </Interceptor>
-          </UserContext.Provider>
-        </VersionContext.Provider>
-        <Toast />
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+          <VersionContext.Provider value={versionContextValue}>
+            <UserContext.Provider value={userContextValue}>
+              <Interceptor>
+                <QueryClientProvider client={queryClient}>
+                  <ModalPortalProvider>
+                    <StatusBar
+                      backgroundColor={colors.PRIMARY}
+                      barStyle="light-content"
+                    />
+                    <RootNavigator />
+                    <ModalPortalOutlet />
+                  </ModalPortalProvider>
+                </QueryClientProvider>
+              </Interceptor>
+            </UserContext.Provider>
+          </VersionContext.Provider>
+          <Toast />
+        </SafeAreaProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>
   );

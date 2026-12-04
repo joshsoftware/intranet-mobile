@@ -174,7 +174,10 @@ const TeamMembersBirthdays: React.FC<TeamMembersBirthdaysProps> = ({ selectedMon
 
       {/* Toggle View All Button */}
       {birthdayList.length > 3 ? (
-        <TouchableOpacity style={styles.viewAllBtn} onPress={() => setIsExpanded(!isExpanded)}>
+        <TouchableOpacity
+          style={styles.viewAllBtn}
+          hitSlop={{top: 12, bottom: 16, left: 16, right: 16}}
+          onPress={() => setIsExpanded(!isExpanded)}>
           <Typography style={styles.viewAllText}>
             {isExpanded ? 'Show less' : `View all ${birthdayList.length} birthdays`}
           </Typography>
@@ -291,6 +294,7 @@ const styles = StyleSheet.create({
     color: '#374151',
   },
   viewAllBtn: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

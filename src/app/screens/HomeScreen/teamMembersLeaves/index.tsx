@@ -164,7 +164,10 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({ selectedMonth = '
 
       {/* Toggle View All Button */}
       {leaveList.length > 3 ? (
-        <TouchableOpacity style={styles.viewAllBtn} onPress={() => setIsExpanded(!isExpanded)}>
+        <TouchableOpacity
+          style={styles.viewAllBtn}
+          hitSlop={{top: 12, bottom: 16, left: 16, right: 16}}
+          onPress={() => setIsExpanded(!isExpanded)}>
           <Typography style={styles.viewAllText}>
             {isExpanded ? 'Show less' : `View all ${leaveList.length} leaves`}
           </Typography>
@@ -281,6 +284,7 @@ const styles = StyleSheet.create({
     color: '#374151',
   },
   viewAllBtn: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

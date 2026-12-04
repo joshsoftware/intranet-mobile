@@ -105,6 +105,7 @@ const DailyFintechCard = () => {
       {/* Action Button */}
       <TouchableOpacity
         style={styles.actionButton}
+        hitSlop={{top: 16, bottom: 16, left: 16, right: 16}}
         onPress={() => navigation.navigate(MONTHLY_SUMMARY_SCREEN)}>
         <Typography style={styles.actionButtonText}>View monthly summary</Typography>
         <ChevronRightIcon />
@@ -205,6 +206,7 @@ const styles = StyleSheet.create({
     marginVertical: 14,
   },
   actionButton: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

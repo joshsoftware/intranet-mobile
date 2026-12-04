@@ -275,11 +275,17 @@ function Calendar() {
         </View>
 
         <View style={styles.monthNav}>
-          <TouchableOpacity style={styles.navBtn} onPress={handlePrevMonth}>
+          <TouchableOpacity
+            style={styles.navBtn}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 6}}
+            onPress={handlePrevMonth}>
             <ChevronLeftIcon />
           </TouchableOpacity>
           <View style={styles.navDivider} />
-          <TouchableOpacity style={styles.navBtn} onPress={handleNextMonth}>
+          <TouchableOpacity
+            style={styles.navBtn}
+            hitSlop={{top: 10, bottom: 10, left: 6, right: 10}}
+            onPress={handleNextMonth}>
             <ChevronRightIcon />
           </TouchableOpacity>
         </View>
@@ -411,6 +417,7 @@ function Calendar() {
           {/* Hide Calendar Toggle */}
           <TouchableOpacity
             style={styles.actionButton}
+            hitSlop={{top: 16, bottom: 16, left: 16, right: 16}}
             onPress={() => setIsExpanded(false)}>
             <Typography style={styles.actionButtonText}>Hide calendar</Typography>
             <ChevronUpIcon />
@@ -423,6 +430,7 @@ function Calendar() {
           <View style={styles.divider} />
           <TouchableOpacity
             style={styles.actionButton}
+            hitSlop={{top: 16, bottom: 16, left: 16, right: 16}}
             onPress={() => setIsExpanded(true)}>
             <Typography style={styles.actionButtonText}>View calendar</Typography>
             <ChevronDownIcon />
@@ -534,6 +542,7 @@ const styles = StyleSheet.create({
     marginVertical: 14,
   },
   actionButton: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

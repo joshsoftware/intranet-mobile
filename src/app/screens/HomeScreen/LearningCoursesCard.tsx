@@ -135,6 +135,7 @@ const LearningCoursesCard = () => {
       {/* Action Button */}
       <TouchableOpacity
         style={styles.actionButton}
+        hitSlop={{top: 16, bottom: 16, left: 16, right: 16}}
         onPress={() => navigation.navigate(COURSES_SCREEN)}>
         <Typography style={styles.actionButtonText}>View all {totalCount} courses</Typography>
         <ChevronRightIcon />
@@ -251,6 +252,7 @@ const styles = StyleSheet.create({
     marginVertical: 14,
   },
   actionButton: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

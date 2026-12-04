@@ -122,7 +122,6 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     zIndex: 80,
-    elevation: 80,
   },
   fab: {
     position: 'absolute',
