@@ -112,11 +112,9 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({ selectedMonth = '
             const name = item.name || item.user_name || item.employee_name || item.user?.name || 'Team Member';
             const fromDate = item.from || item.start_at || item.start_date || '';
             const toDate = item.to || item.end_at || item.end_date || fromDate;
-            const leaveType = item.leave_type || item.type || 'Leave';
             const numDays = item.days || item.total_days || item.no_of_days || item.duration || 0;
             const rawAvatar = item.avatar_url || item.avatar || item.image || item.profile_image || item.user?.avatar_url || item.user?.avatar || item.employee?.avatar_url;
             const avatarUrl = getFullAvatarUrl(rawAvatar);
-            const designation = item.designation;
 
             const itemId = String(item.id || item.user_id || `${name}-${idx}`);
             const hasImageError = failedImages[itemId];
@@ -125,7 +123,7 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({ selectedMonth = '
             const initials = getInitials(name);
             const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
             const dateRange = item.date_range || (fromDate === toDate || !toDate ? fromDate : `${fromDate} – ${toDate}`);
-            const duration = numDays ? `${numDays} ${numDays === 1 ? 'day' : 'days'}` : '';
+            const duration = numDays ? `${numDays} ${Number(numDays) === 1 ? 'day' : 'days'}` : '';
 
             return (
               <View key={itemId} style={[styles.itemRow, idx < displayLeaves.length - 1 && styles.itemBorder]}>
@@ -145,17 +143,19 @@ const TeamMembersLeaves: React.FC<TeamMembersLeavesProps> = ({ selectedMonth = '
                 {/* Member Details */}
                 <View style={styles.memberInfo}>
                   <Typography style={styles.memberName}>{name}</Typography>
-                  <Typography style={styles.memberDate}>
-                    {dateRange} {duration ? `· ${duration}` : ''}{designation ? ` · ${designation}` : ''}
-                  </Typography>
+                  {dateRange ? (
+                    <Typography style={styles.memberDate}>{dateRange}</Typography>
+                  ) : null}
                 </View>
 
-                {/* Status Tag */}
-                <View style={[styles.statusTag, styles.upcomingTag]}>
-                  <Typography style={[styles.statusText, styles.upcomingText]}>
-                    {leaveType}
-                  </Typography>
-                </View>
+                {/* Leave Duration Tag */}
+                {duration ? (
+                  <View style={[styles.statusTag, styles.upcomingTag]}>
+                    <Typography style={[styles.statusText, styles.upcomingText]}>
+                      {duration}
+                    </Typography>
+                  </View>
+                ) : null}
               </View>
             );
           })
@@ -251,6 +251,7 @@ const styles = StyleSheet.create({
   },
   memberInfo: {
     flex: 1,
+    marginRight: 8,
   },
   memberName: {
     fontSize: 15,
