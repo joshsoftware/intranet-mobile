@@ -3,8 +3,13 @@ import 'react-native-gesture-handler';
 import React, {useState, useEffect} from 'react';
 import {StatusBar} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+} from 'react-native-safe-area-context';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Toast from './app/components/toast';
+import {ModalPortalOutlet, ModalPortalProvider} from './app/components/modal/ModalPortal';
 
 import {Interceptor} from './app/services/api';
 import RootNavigator from './app/navigation/RootNavigator';
@@ -37,14 +42,31 @@ const App = () => {
     }
 
     async function onDisplayNotification(remoteMessage: any) {
+      const title = String(
+        remoteMessage.notification?.title ??
+          remoteMessage.data?.title ??
+          '',
+      ).trim();
+      const body = String(
+        remoteMessage.notification?.body ??
+          remoteMessage.data?.body ??
+          remoteMessage.data?.message ??
+          '',
+      ).trim();
+
+      // No user-visible content — do not post a tray notification
+      if (!title && !body) {
+        return;
+      }
+
       const channelId = await notifee.createChannel({
         id: DEFAULT_CHANNEL_ID,
         name: 'Default Channel',
       });
 
       await notifee.displayNotification({
-        title: remoteMessage.notification?.title,
-        body: remoteMessage.notification?.body,
+        title: title || body,
+        body: title ? body : '',
         data: normalizeNotificationData(remoteMessage.data),
         android: {
           channelId,
@@ -104,20 +126,25 @@ const App = () => {
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{flex: 1}}>
-        <VersionContext.Provider value={versionContextValue}>
-          <UserContext.Provider value={userContextValue}>
-            <Interceptor>
-              <QueryClientProvider client={queryClient}>
-                <StatusBar
-                  backgroundColor={colors.PRIMARY}
-                  barStyle="light-content"
-                />
-                <RootNavigator />
-              </QueryClientProvider>
-            </Interceptor>
-          </UserContext.Provider>
-        </VersionContext.Provider>
-        <Toast />
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+          <VersionContext.Provider value={versionContextValue}>
+            <UserContext.Provider value={userContextValue}>
+              <Interceptor>
+                <QueryClientProvider client={queryClient}>
+                  <ModalPortalProvider>
+                    <StatusBar
+                      backgroundColor={colors.PRIMARY}
+                      barStyle="light-content"
+                    />
+                    <RootNavigator />
+                    <ModalPortalOutlet />
+                  </ModalPortalProvider>
+                </QueryClientProvider>
+              </Interceptor>
+            </UserContext.Provider>
+          </VersionContext.Provider>
+          <Toast />
+        </SafeAreaProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>
   );

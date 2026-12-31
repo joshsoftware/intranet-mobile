@@ -17,6 +17,8 @@ import UpdateVersionScreen from '../screens/UpdateVersion';
 import NoVersionScreen from '../screens/UpdateVersion/NoVersionInfo';
 import LocationPermissionScreen from '../screens/LocationPermission';
 import QuestionOfTheDayScreen from '../screens/QuestionOfTheDay';
+import CoursesScreen from '../screens/CoursesScreen';
+import MonthlySummaryScreen from '../screens/MonthlySummaryScreen';
 import DrawerNavigator from './DrawerNavigation';
 import {navigationRef} from '.';
 
@@ -40,6 +42,8 @@ import {
   UPDATE_VERSION,
   USER_PROFILE_SCREEN,
   USER_TIMESHEET,
+  COURSES_SCREEN,
+  MONTHLY_SUMMARY_SCREEN,
 } from '../constant/screenNames';
 import colors from '../constant/colors';
 import {isProdIntranetBundle, isVersionGreater} from '../utils/appVersion';
@@ -60,6 +64,8 @@ const RootStack = createStackNavigator<RootStackParamList>();
 
 const screenOptions: StackNavigationOptions = {
   headerShown: false,
+  gestureEnabled: false,
+  animationEnabled: false,
 };
 
 const theme = {
@@ -92,7 +98,9 @@ const RootNavigator = () => {
   const [versionContextData, setVersionContextData] =
     useContext(VersionContext);
   const [loading, setLoading] = useState(true);
-  const [quizBypassed, setQuizBypassed] = useState(false);
+  const [bypassedQuestionId, setBypassedQuestionId] = useState<number | null>(
+    null,
+  );
 
   const isLoggedIn = Boolean(userContextData?.userData?.userId);
   const canUseAppGates =
@@ -113,9 +121,12 @@ const RootNavigator = () => {
   const shouldCheckDailyQuiz =
     canUseAppGates && locationGate === 'granted';
 
-  const {gate: dailyQuizGate, question: dailyQuizQuestion} = useDailyQuizGate(
-    shouldCheckDailyQuiz && !quizBypassed,
-  );
+  const {gate: dailyQuizGate, question: dailyQuizQuestion} =
+    useDailyQuizGate(shouldCheckDailyQuiz);
+
+  const quizBypassed =
+    dailyQuizQuestion?.question_id != null &&
+    bypassedQuestionId === dailyQuizQuestion.question_id;
 
   useEffect(() => {
     const run = async () => {
@@ -163,7 +174,7 @@ const RootNavigator = () => {
   }, [setUserContextData, setVersionContextData]);
 
   useEffect(() => {
-    setQuizBypassed(false);
+    setBypassedQuestionId(null);
   }, [userContextData?.userData?.userId]);
 
   const isLocationLoading = canUseAppGates && locationGate === 'loading';
@@ -186,13 +197,15 @@ const RootNavigator = () => {
 
   return (
     <NavigationContainer
+      key={userContextData ? 'auth' : 'guest'}
       linking={userContextData ? linking : undefined}
       theme={theme}
       ref={navigationRef}
       onReady={() => RNBootSplash.hide({fade: true})}>
       <RootStack.Navigator
+        detachInactiveScreens={false}
         screenOptions={screenOptions}
-        initialRouteName={DRAWER}>
+        initialRouteName={userContextData ? DRAWER : LOGIN_SCREEN}>
         {versionContextData === null || versionContextData.version === null ? (
           <RootStack.Screen name={NO_VERSION} component={NoVersionScreen} />
         ) : versionContextData.needsUpdate ? (
@@ -220,8 +233,11 @@ const RootNavigator = () => {
               options={{gestureEnabled: false}}>
               {() => (
                 <QuestionOfTheDayScreen
+                  key={dailyQuizQuestion!.question_id}
                   question={dailyQuizQuestion!}
-                  onCompleted={() => setQuizBypassed(true)}
+                  onCompleted={() =>
+                    setBypassedQuestionId(dailyQuizQuestion!.question_id)
+                  }
                 />
               )}
             </RootStack.Screen>
@@ -285,6 +301,16 @@ const RootNavigator = () => {
                   headerShadowVisible: false,
                   headerBackTitleVisible: false,
                 }}
+              />
+              <RootStack.Screen
+                name={COURSES_SCREEN}
+                component={CoursesScreen}
+                options={{headerShown: false}}
+              />
+              <RootStack.Screen
+                name={MONTHLY_SUMMARY_SCREEN}
+                component={MonthlySummaryScreen}
+                options={{headerShown: false}}
               />
             </>
           )

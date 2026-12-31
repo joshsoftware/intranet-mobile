@@ -8,3 +8,8 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+# react-native-config resolves BuildConfig via Class.forName(...)
+-keep class com.joshsoftware.intranet.BuildConfig { *; }
+-keep class com.joshsoftware.intranet.stage.BuildConfig { *; }
+-keep class com.joshsoftware.intranet.dev.BuildConfig { *; }

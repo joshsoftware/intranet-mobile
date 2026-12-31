@@ -1,6 +1,6 @@
 import React, {useCallback, useContext, useEffect, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {useRoute} from '@react-navigation/native';
+import {useNavigation, useRoute} from '@react-navigation/native';
 
 import Button from '../../../components/button';
 import CreateTimesheet from '../view/createTimesheet';
@@ -14,6 +14,7 @@ interface IProps {
 
 const CreateTimesheetButton = (props: IProps) => {
   const route = useRoute<UserTimesheetRouteProp>();
+  const navigation = useNavigation<any>();
   const {userId, userName} = props;
 
   const [userContext] = useContext(UserContext);
@@ -23,9 +24,10 @@ const CreateTimesheetButton = (props: IProps) => {
 
   useEffect(() => {
     if (route.params?.isAddModalOpen) {
-      toggleModal();
+      setShowModal(true);
+      navigation.setParams({isAddModalOpen: undefined});
     }
-  }, [route.params, toggleModal]);
+  }, [navigation, route.params?.isAddModalOpen]);
 
   if (!userContext) {
     return null;

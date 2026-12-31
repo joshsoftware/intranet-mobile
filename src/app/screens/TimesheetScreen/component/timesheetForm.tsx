@@ -191,8 +191,13 @@ const TimesheetForm = ({
                   <TextInput
                     onBlur={onBlur}
                     onChangeText={onChange}
-                    value={value ? value : ''}
+                    value={typeof value === 'string' ? value : ''}
                     multiline={true}
+                    numberOfLines={4}
+                    importantForAutofill="no"
+                    autoComplete="off"
+                    textContentType="none"
+                    underlineColorAndroid="transparent"
                     placeholder={strings.DESCRIPTION_PLACEHOLDER}
                     placeholderTextColor={colors.PLACEHOLDER_TEXT}
                     style={styles.description}
@@ -251,7 +256,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingVertical: 10,
     paddingHorizontal: 6,
-    flex: 1,
+    height: '100%',
     textAlignVertical: 'top',
   },
   errorBorder: {

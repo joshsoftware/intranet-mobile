@@ -56,3 +56,16 @@ export const getTimesheetCycleStartDate = () => {
 
   return moment().subtract(1, 'months').date(26).toDate();
 };
+
+const FULL_MONTH_REGEX =
+  /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/gi;
+
+export const shortenMonthNames = (text?: string) => {
+  if (!text) {
+    return '';
+  }
+  return text.replace(
+    FULL_MONTH_REGEX,
+    match => match.charAt(0).toUpperCase() + match.slice(1, 3).toLowerCase(),
+  );
+};

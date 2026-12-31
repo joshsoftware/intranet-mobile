@@ -1,8 +1,9 @@
 import React, {useState, useMemo} from 'react';
-import {StyleSheet, Text, View, TouchableWithoutFeedback} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
 
 import {filterDataByStatus} from '../utils';
 
+import Typography from '../../../components/typography';
 import colors from '../../../constant/colors';
 import FlatSectionList, {FlatSectionListData} from './FlatSectionList';
 import {TimesheetStatusFilter} from '../interface';
@@ -34,26 +35,28 @@ const StatusFilterList = <T,>(props: IProps<T>) => {
   const [selectedStatus, setSelectedStatus] =
     useState<TimesheetStatusFilter>(defaultStatus);
 
-  const statusTiles = Object.values(TimesheetStatusFilter).map(text => (
-    <TouchableWithoutFeedback
-      key={text}
-      onPress={() => setSelectedStatus(text)}>
-      <View
+  const statusTiles = Object.values(TimesheetStatusFilter).map(text => {
+    const isSelected = selectedStatus === text;
+    return (
+      <TouchableOpacity
+        key={text}
+        activeOpacity={0.7}
+        onPress={() => setSelectedStatus(text)}
         style={[
           styles.tile,
-          selectedStatus === text ? styles.activeTile : styles.inactiveTile,
+          isSelected ? styles.activeTile : styles.inactiveTile,
         ]}>
-        <Text
-          style={
-            selectedStatus === text
-              ? styles.activeTileText
-              : styles.inactiveTileText
-          }>
+        <Typography
+          type="text"
+          style={[
+            styles.tileText,
+            isSelected ? styles.activeTileText : styles.inactiveTileText,
+          ]}>
           {text}
-        </Text>
-      </View>
-    </TouchableWithoutFeedback>
-  ));
+        </Typography>
+      </TouchableOpacity>
+    );
+  });
 
   const filteredData = useMemo(() => {
     return filterDataByStatus(data, selectedStatus);
@@ -82,23 +85,29 @@ const styles = StyleSheet.create({
   },
   tile: {
     borderRadius: 16,
+    borderWidth: 1,
     paddingVertical: 5,
     paddingHorizontal: 16,
-    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   activeTile: {
     backgroundColor: colors.PRIMARY,
+    borderColor: colors.PRIMARY,
   },
   inactiveTile: {
-    borderWidth: 1,
     backgroundColor: colors.LIGHT_GREY_BACKGROUND,
     borderColor: colors.GREY_BORDER_COLOR,
+  },
+  tileText: {
+    fontSize: 14,
   },
   activeTileText: {
     fontWeight: 'bold',
     color: colors.WHITE,
   },
   inactiveTileText: {
+    fontWeight: 'normal',
     color: colors.SECONDARY,
   },
 });
